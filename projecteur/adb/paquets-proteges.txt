@@ -51,15 +51,39 @@ tv.twitch.*
 # Lanceurs : on garde celui du fabricant (il peut porter le trapèze) et le nôtre
 com.android.launcher*
 com.htc.spectraos
+com.htc.htclauncherhighenglishd08
 com.google.android.tvlauncher
 com.google.android.apps.tv.launcherx
 fr.veilleuse.lanceur
 
-# Fabricant Allwinner / Magcubic : trapèze, mise au point, source, mises à jour.
-# Motifs larges par prudence ; à resserrer après l'inventaire.
-com.softwinner.*
+# Fabricant (relevé du 2026-12-01). Les applis d'usine Allwinner
+# « dragon* » (tests de production) ne sont volontairement PAS protégées.
+# Réglages du fabricant : projection / trapèze (ProjectionActivity), Wi-Fi, BT
+com.htc.htcsettings
+# Écrit numéro de série et adresse MAC : ne jamais toucher
+com.hotack.writesn
+# Rôle inconnu (boîte de dialogue d'extinction ?) : à tester avant d'alléger
+com.htc.closedialog
+com.allwinnertech.packageoverride
+com.softwinner.vis
+com.softwinner.awsource
+com.softwinner.awmanager
+com.softwinner.awlivetv
+com.softwinner.awlogsettings
+com.softwinner.tvvolume
+com.softwinner.settingsassist
+com.softwinner.settingssetup
+com.softwinner.provision
+com.softwinner.theme.*
+com.softwinner.update
+com.softwinner.ImageParser
+com.softwinner.TvdVideo
+com.softwinner.TvdFileManager
+com.softwinner.miracastReceiver
+com.softwinner.screenshot
 com.allwinner.*
 com.allwinnertech.*
+# Motifs larges par prudence
 *keystone*
 *focus*
 *projector*

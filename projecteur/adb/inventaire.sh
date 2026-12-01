@@ -47,7 +47,8 @@ echo "Inventaire dans $dossier"
   sh_proj ls -l /dev/block/by-name/ 2>&1 | head -n 40 || true
   echo
   echo "== DRM (Widevine)"
-  sh_proj dumpsys media.drm 2>/dev/null | grep -iE 'widevine|securityLevel' | head -n 5 || true
+  # Android 11 n'a plus le service media.drm : on liste les services DRM.
+  sh_proj dumpsys -l 2>/dev/null | grep -iE 'drm|widevine' || true
 } >"$dossier/resume.txt"
 
 sh_proj pm list packages -s | sed 's/^package://' | sort >"$dossier/paquets-systeme.txt"

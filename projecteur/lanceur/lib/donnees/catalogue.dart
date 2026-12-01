@@ -15,6 +15,7 @@ const favoris = <String, List<String>>{
     'com.amazon.avod.thirdpartyclient',
   ],
   'Disney+': ['com.disney.disneyplus'],
+  'Deezer': ['deezer.android.app'],
 };
 
 /// Range les applis : favoris présents (dans l'ordre ci-dessus), puis le
@@ -53,11 +54,14 @@ class Reglage {
   final List<Cible> cibles;
 }
 
-/// Écrans du fabricant (trapèze, mise au point). Leurs noms dépendent du
-/// firmware : à remplir avec le résultat de `projecteur/adb/inventaire.sh`
-/// (ex. `Cible.composant('paquet.du.fabricant/.KeystoneActivity')`). En
-/// attendant, on retombe sur les réglages d'affichage d'Android.
-const ciblesTrapeze = <Cible>[];
+/// Écrans du fabricant (trapèze, mise au point), relevés par l'inventaire du
+/// 2026-12-01 (build UI_Veng.projector.20240716). Les écrans « Projection »
+/// des réglages du fabricant sont les candidats les plus probables pour le
+/// trapèze, à confirmer sur l'appareil. Aucun écran de mise au point trouvé.
+/// Si une cible ne s'ouvre pas, on retombe sur les réglages d'affichage.
+const ciblesTrapeze = <Cible>[
+  Cible.composant('com.htc.htcsettings/com.htc.activity.ProjectionActivity'),
+];
 const ciblesMiseAuPoint = <Cible>[];
 
 final reglages = <Reglage>[

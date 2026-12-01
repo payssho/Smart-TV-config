@@ -1,23 +1,34 @@
 # Paquets à désactiver sur le projecteur (ADR 0025), un par ligne.
-# Point de départ : composants publicitaires, de télémétrie ou de
-# téléchargement en tâche de fond relevés publiquement sur d'autres HY300 Pro
-# H713 (dépôt caglarsayin/hy300pro-plus-toolkit, docs/FINDINGS.md). Ceux qui
-# n'existent pas sur le build de Marius sont simplement ignorés (« absent »).
-# Compléter après inventaire.sh avec etat/inventaire-*/candidats-allegement.txt.
-# Les paquets protégés (paquets-proteges.txt) sont ignorés même s'ils sont ici.
+# Liste établie avec l'inventaire du 2026-12-01 (build UI_Veng.projector.20240716).
+# Les paquets protégés (paquets-proteges.txt) sont ignorés même s'ils sont ici,
+# les absents aussi. Retour arrière : restaurer.sh.
 
-# Publicité et persistance (ExpandSDK)
-com.htc.expandsdk
-# Remontée d'événements vers le fabricant
-com.htc.eventuploadservice
-# Magasin d'applis du fabricant
+# Fabricant : magasin d'applis (61 Mo au repos, lancé au démarrage)
 com.htc.storeos
-# Économiseur d'écran du fabricant (publicités possibles)
-com.hotack.screensaversdk
-# Service de mise à jour hérité d'une base Rockchip, inutile ici
+# Fabricant : appli de test d'usine, priorité maximale au démarrage + alarmes
+com.htc.hyk_test
+# Allwinner : outils de test de production (DragonBox, vieillissement)
+com.softwinner.agingdragonbox
+com.softwinner.dragonatt
+com.softwinner.dragonbox
+# Service de mise à jour hérité d'une base Rockchip, lancé au démarrage
 android.rockchip.update.service
+# OfficeSuite préinstallée, lancée au démarrage
+com.mobisystems.office
+# Android : impression, alertes cellulaires, jeu caché, mises à jour système dynamiques
+com.android.printspooler
+com.android.bips
+com.android.printservice.recommendation
+com.android.cellbroadcastreceiver
+com.android.egg
+com.android.dynsystem
 
-# Mise à jour du fabricant : la couper bloque aussi les correctifs officiels.
-# Protégée par le motif *ota* ; à décider avec Marius avant de la décommenter
-# ET de retirer *ota* de paquets-proteges.txt.
+# Relevés sur d'autres HY300 Pro H713, absents ici pour l'instant (ignorés)
+com.htc.expandsdk
+com.htc.eventuploadservice
+com.hotack.screensaversdk
+
+# Mise à jour du fabricant (22 Mo au repos, lancée au démarrage). La couper
+# bloque aussi d'éventuels correctifs officiels. Protégée par le motif *ota* :
+# à décider avec Marius avant de la décommenter ET de retirer *ota*.
 # com.htc.htcotaupdate

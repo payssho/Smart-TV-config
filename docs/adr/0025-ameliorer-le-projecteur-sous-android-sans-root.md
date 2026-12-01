@@ -12,12 +12,13 @@ SoC H726). Le relevé adb du 2026-12-01 sur l'appareil réel la contredit :
 | Propriété | Valeur relevée |
 |---|---|
 | Modèle | `HY300Pro` |
-| Build | `UL_Veng.projector.20240716.173712` |
+| Build | `UI_Veng.projector.20240716.173712` |
 | Android | 11, espace utilisateur 32 bits (`armeabi-v7a`) |
 | Plateforme | `ares` (Allwinner `sun50iw12p1`, c'est-à-dire H713), applis `com.softwinner.*` |
-| Mémoire | 954 Mo, environ 347 Mo disponibles au repos |
+| Mémoire | 954 Mo, environ 310 à 350 Mo disponibles ; `ro.config.low_ram=true` et zram de 840 Mo déjà actifs |
 | Stockage | 8 Go, `/data` 4,3 Go dont 3 Go libres |
-| Sécurité | `ro.secure=1`, pas de `su` |
+| Sécurité | `ro.secure=1`, pas de `su`, correctifs de février 2022, `/dev/block/mmcblk0` lisible par tous (`brw-rw-rw-`) |
+| Lanceur d'origine | `com.htc.htclauncherhighenglishd08` (58 Mo de PSS au repos) |
 | Mise à jour | menu « Local Upgrade » qui lit un `update.zip` sur clé USB |
 
 C'est donc un HY300 Pro de la génération H713 (4 × Cortex-A53, Mali-G31 MP2),
@@ -59,8 +60,10 @@ Ce que permet un `adb shell` sans root sur Android 11 (utilisateur `shell`) :
 - `am set-standby-bucket`, `cmd appops` : brider une appli qu'on garde.
 
 Ce qui demande un accès plus profond : modifier `/system` ou `/vendor`,
-changer les propriétés `ro.*` (`ro.config.low_ram`, densité), régler zram et
-le gouverneur CPU, retirer pour de bon le lanceur du fabricant. Le
+changer les propriétés `ro.*`, régler la taille du zram et le gouverneur CPU,
+retirer pour de bon le lanceur du fabricant. Le fabricant a déjà activé
+`low_ram` et le zram : le gain qu'on attendait du root sur ce point est déjà
+acquis. Le
 bootloader se déclare verrouillé et `vbmeta` est signé.
 
 ## Options envisagées
@@ -81,7 +84,7 @@ bootloader se déclare verrouillé et `vbmeta` est signé.
    image Allwinner par câble USB A-A et outil PhoenixSuit). Le menu Local
    Upgrade n'accepte que des paquets signés par le fabricant : on ne peut pas
    y passer une image à nous. Aucun firmware officiel du build
-   `UL_Veng.projector.20240716` n'est publié par Magcubic ; les images qui
+   `UI_Veng.projector.20240716` n'est publié par Magcubic ; les images qui
    circulent (androidpctv.com, forums) viennent de tiers, pour d'autres lots,
    parfois rootées. Risques : télécommande, trapèze ou dalle mal reconnus,
    brique, perte de Widevine. Rien ne justifie ce risque tant que l'option 1
@@ -117,9 +120,12 @@ fr.veilleuse.lanceur`), soit le quart de la mémoire disponible relevée.
   ouvert sur le port 5555, il donne un shell à tout le réseau local.
 - APK en 32 bits seul : moins lourd à installer et à charger que l'APK
   universel. Pas de fond animé lourd, rendu en 1280 × 720.
+- Sauvegarde : l'eMMC étant lisible par tous, `sauvegarder.sh` en fait une
+  copie complète sans root, en lecture seule. Le revers : n'importe quelle
+  appli installée peut lire tout le disque ; n'installer que des applis de
+  confiance.
 - Flash : envisageable seulement avec un paquet officiel Magcubic du même
-  lot, après une sauvegarde complète vérifiée de l'eMMC (si l'appareil la
-  permet en lecture par adb, à confirmer), et avec l'accord explicite de
+  lot, après une sauvegarde complète vérifiée, et avec l'accord explicite de
   Marius. Ce sera une nouvelle ADR.
 - À surveiller : la touche Accueil. Si elle mène toujours au lanceur
   d'origine, piste sans root : un service d'accessibilité qui la redirige.
