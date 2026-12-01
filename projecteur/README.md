@@ -65,6 +65,16 @@ partitions système vérifiées une à une contre le projecteur). Allègement :
 13 paquets désactivés, aucun refus. Animations à 0,5. Mémoire disponible au
 repos : **313 Mo avant, 483 Mo après** (+169 Mo), sans redémarrage.
 
+## Netflix et ménage final (2026-12-01 / 02)
+
+Le premier allègement avait coïncidé avec la panne de Netflix ; tout a été
+réactivé, puis Marius a installé la version téléphone récente
+(`com.netflix.mediaclient`). La version TV (`com.netflix.ninja`) ne marche pas
+ici : le projecteur n'a que Widevine L3 et elle exige un appareil certifié L1.
+Ménage refait par groupes, Netflix testé après chacun, aucun coupable :
+26 paquets désactivés (plus NFC d'origine). Mémoire disponible après
+redémarrage : **482 Mo** (313 Mo au départ). Miracast gardé.
+
 ## Flasher un firmware ? Pas maintenant
 
 - Le menu **Local Upgrade** n'installe que des `update.zip` signés par le

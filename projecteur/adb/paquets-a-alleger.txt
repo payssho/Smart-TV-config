@@ -36,3 +36,20 @@ com.htc.htcotaupdate
 com.softwinner.update
 com.softwinner.awlivetv
 com.softwinner.miracastReceiver
+
+# Troisième passage (2026-12-02, Netflix testé après chaque groupe, aucun
+# coupable) : Android inutile, doublons, magasin du fabricant, Netflix TV
+# ancien (ne marche pas : Widevine L3 seulement), applis non demandées.
+com.android.calculator2
+com.android.music
+com.android.dreams.web
+com.android.bluetoothmidiservice
+com.android.hotspot2.osulogin
+com.android.wallpapercropper
+com.softwinner.awlogsettings
+com.htc.storeos
+com.netflix.ninja
+com.cbs.ca
+# Installé par le magasin du fabricant, se présente comme « android » et
+# déclare un service d'accessibilité : suspect.
+com.android.nfx

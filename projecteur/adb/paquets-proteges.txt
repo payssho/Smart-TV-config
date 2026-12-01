@@ -43,7 +43,7 @@ com.google.android.media*
 com.android.providers.media*
 
 # Usages prioritaires
-com.netflix.*
+com.netflix.mediaclient
 com.canal.*
 com.google.android.youtube*
 tv.twitch.*
@@ -68,7 +68,6 @@ com.allwinnertech.packageoverride
 com.softwinner.vis
 com.softwinner.awsource
 com.softwinner.awmanager
-com.softwinner.awlogsettings
 com.softwinner.tvvolume
 com.softwinner.settingsassist
 com.softwinner.settingssetup
