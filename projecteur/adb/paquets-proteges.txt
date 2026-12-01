@@ -68,18 +68,15 @@ com.allwinnertech.packageoverride
 com.softwinner.vis
 com.softwinner.awsource
 com.softwinner.awmanager
-com.softwinner.awlivetv
 com.softwinner.awlogsettings
 com.softwinner.tvvolume
 com.softwinner.settingsassist
 com.softwinner.settingssetup
 com.softwinner.provision
 com.softwinner.theme.*
-com.softwinner.update
 com.softwinner.ImageParser
 com.softwinner.TvdVideo
 com.softwinner.TvdFileManager
-com.softwinner.miracastReceiver
 com.softwinner.screenshot
 com.allwinner.*
 com.allwinnertech.*
@@ -88,6 +85,6 @@ com.allwinnertech.*
 *focus*
 *projector*
 *hdmi*
-# Mises à jour (« *ota* » attrapait aussi « hotack »)
-*otaupdate*
+# Mises à jour : com.htc.htcotaupdate et com.softwinner.update coupées à la
+# demande de Marius (2026-12-01) ; « *ota* » attrapait aussi « hotack ».
 *.ota*

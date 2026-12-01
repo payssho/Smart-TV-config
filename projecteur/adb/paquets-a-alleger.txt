@@ -28,7 +28,11 @@ com.htc.expandsdk
 com.htc.eventuploadservice
 com.hotack.screensaversdk
 
-# Mise à jour du fabricant (22 Mo au repos, lancée au démarrage). La couper
-# bloque aussi d'éventuels correctifs officiels. Protégée par le motif *otaupdate* :
-# à décider avec Marius avant de la décommenter ET de retirer ce motif.
-# com.htc.htcotaupdate
+# Second passage, choisi par Marius le 2026-12-01 après l'audit :
+# mise à jour du fabricant (50 Mo, droits très larges, contacte le fabricant ;
+# aucune mise à jour publiée pour ce lot), mise à jour Allwinner, TV
+# hertzienne (pas de tuner), recopie d'écran Miracast.
+com.htc.htcotaupdate
+com.softwinner.update
+com.softwinner.awlivetv
+com.softwinner.miracastReceiver
