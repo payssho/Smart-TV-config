@@ -14,7 +14,9 @@ lanceur="$(sh_proj cmd package resolve-activity --brief \
 paquet="${lanceur%%/*}"
 {
   echo "== $(date -Iseconds)"
-  sh_proj grep -E 'MemTotal|MemAvailable|SwapTotal|SwapFree' /proc/meminfo
+  # Filtre côté PC : adb shell recolle les arguments, un « | » partirait
+  # dans le shell du projecteur.
+  sh_proj cat /proc/meminfo | grep -E 'MemTotal|MemAvailable|SwapTotal|SwapFree'
   echo "Paquets désactivés : $(sh_proj pm list packages -d | wc -l)"
   echo "Lanceur : $lanceur"
   # PSS total du lanceur (seuil de repli : 90 Mo pour Veilleuse).
