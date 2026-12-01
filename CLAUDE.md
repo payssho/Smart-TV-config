@@ -23,7 +23,7 @@ Projet personnel de Marius : OS de télé maison sur box Amlogic S905X3 (4/32 Go
 - Prévisu de l'interface : `maquette/banc-interface.html`, publiée comme page Claude (voir `maquette/README.md`).
 - Interface Flutter : `cd ui && flutter test` ; prévisu publiable : `scripts/previsu/construire.sh` (ADR 0015, détail dans `ui/README.md`).
 - Banc mémoire 2 Go / 4 Go : `scripts/emulation/lancer.sh` (Docker, environ 12 min, ADR 0016, résultats dans `docs/emulation-memoire.md`).
-- Projecteur HY300 Pro (Android d'origine, ADR 0025) : `cd projecteur/lanceur && flutter test` ; scripts adb sans root dans `projecteur/adb/` (inventaire en lecture seule d'abord, voir `projecteur/README.md`).
+- Projecteur HY300 Pro (Android d'origine, ADR 0025) : `cd projecteur/lanceur && flutter test` ; scripts adb sans root dans `projecteur/adb/` (Android 11, 32 bits, 954 Mo ; `mesurer.sh` et `inventaire.sh` en lecture seule d'abord, `couper-adb.sh` en fin de séance, voir `projecteur/README.md`).
 - (à remplir : build Buildroot, test QEMU, flash SD)
 
 ## Arborescence

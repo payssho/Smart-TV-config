@@ -2,6 +2,10 @@
 # Fonctions partagées des scripts adb du projecteur (ADR 0025).
 # À sourcer, pas à lancer. Aucun script n'a besoin du root.
 
+# Sous Windows (Git Bash), empêche MSYS de réécrire les chemins Android
+# (/data, /dev/block…) en chemins Windows avant de les passer à adb.
+export MSYS_NO_PATHCONV=1
+
 # Dossier où chaque script range rapports, sauvegardes et journaux.
 ETAT="${ETAT:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/etat}"
 LISTE_PROTEGEE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/paquets-proteges.txt"

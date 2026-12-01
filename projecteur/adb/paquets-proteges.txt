@@ -50,6 +50,7 @@ tv.twitch.*
 
 # Lanceurs : on garde celui du fabricant (il peut porter le trapèze) et le nôtre
 com.android.launcher*
+com.htc.spectraos
 com.google.android.tvlauncher
 com.google.android.apps.tv.launcherx
 fr.veilleuse.lanceur

@@ -1,5 +1,23 @@
 # Paquets à désactiver sur le projecteur (ADR 0025), un par ligne.
-# Vide exprès : les noms dépendent du firmware. Lancer d'abord inventaire.sh,
-# relire etat/inventaire-*/paquets-systeme.txt, puis copier ici ce qui ne sert
-# pas (magasin d'applis du fabricant, publicité, démos, lecteurs en double…).
+# Point de départ : composants publicitaires, de télémétrie ou de
+# téléchargement en tâche de fond relevés publiquement sur d'autres HY300 Pro
+# H713 (dépôt caglarsayin/hy300pro-plus-toolkit, docs/FINDINGS.md). Ceux qui
+# n'existent pas sur le build de Marius sont simplement ignorés (« absent »).
+# Compléter après inventaire.sh avec etat/inventaire-*/candidats-allegement.txt.
 # Les paquets protégés (paquets-proteges.txt) sont ignorés même s'ils sont ici.
+
+# Publicité et persistance (ExpandSDK)
+com.htc.expandsdk
+# Remontée d'événements vers le fabricant
+com.htc.eventuploadservice
+# Magasin d'applis du fabricant
+com.htc.storeos
+# Économiseur d'écran du fabricant (publicités possibles)
+com.hotack.screensaversdk
+# Service de mise à jour hérité d'une base Rockchip, inutile ici
+android.rockchip.update.service
+
+# Mise à jour du fabricant : la couper bloque aussi les correctifs officiels.
+# Protégée par le motif *ota* ; à décider avec Marius avant de la décommenter
+# ET de retirer *ota* de paquets-proteges.txt.
+# com.htc.htcotaupdate

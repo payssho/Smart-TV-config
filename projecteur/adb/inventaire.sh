@@ -36,6 +36,16 @@ echo "Inventaire dans $dossier"
   sh_proj cmd package resolve-activity --brief \
     -a android.intent.action.MAIN -c android.intent.category.HOME | tail -n 1
   echo
+  echo "== Démarrage et sécurité"
+  for p in ro.boot.slot_suffix ro.boot.verifiedbootstate ro.boot.flash.locked \
+    ro.secure ro.debuggable service.adb.tcp.port persist.adb.tcp.port; do
+    printf '%s = %s\n' "$p" "$(sh_proj getprop "$p")"
+  done
+  echo
+  echo "== Droits sur l'eMMC (lecture seule : dit si une sauvegarde complète est possible)"
+  sh_proj ls -l /dev/block/mmcblk0 2>&1 || true
+  sh_proj ls -l /dev/block/by-name/ 2>&1 | head -n 40 || true
+  echo
   echo "== DRM (Widevine)"
   sh_proj dumpsys media.drm 2>/dev/null | grep -iE 'widevine|securityLevel' | head -n 5 || true
 } >"$dossier/resume.txt"
