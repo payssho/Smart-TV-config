@@ -31,11 +31,12 @@ com.hotack.screensaversdk
 # Second passage, choisi par Marius le 2026-12-01 après l'audit :
 # mise à jour du fabricant (50 Mo, droits très larges, contacte le fabricant ;
 # aucune mise à jour publiée pour ce lot), mise à jour Allwinner, TV
-# hertzienne (pas de tuner), recopie d'écran Miracast.
+# hertzienne (pas de tuner). La recopie d'écran Miracast
+# (com.softwinner.miracastReceiver) a été réactivée le 2026-12-02 à la
+# demande de Marius : elle est désormais protégée.
 com.htc.htcotaupdate
 com.softwinner.update
 com.softwinner.awlivetv
-com.softwinner.miracastReceiver
 
 # Troisième passage (2026-12-02, Netflix testé après chaque groupe, aucun
 # coupable) : Android inutile, doublons, magasin du fabricant, Netflix TV

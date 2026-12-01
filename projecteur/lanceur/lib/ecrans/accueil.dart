@@ -77,6 +77,13 @@ class _AccueilState extends State<Accueil> {
     widget.systeme.ecrirePref('teinte', t.nom);
   }
 
+  /// Fiche Play Store : première cible qui s'ouvre.
+  Future<void> _installer(Service s) async {
+    for (final c in ciblesInstaller(s.aInstaller)) {
+      if (await widget.systeme.ouvrir(c)) return;
+    }
+  }
+
   Future<Uint8List?> _icone(String paquet) =>
       _icones.putIfAbsent(paquet, () => widget.systeme.icone(paquet));
 
@@ -191,6 +198,7 @@ class _AccueilState extends State<Accueil> {
             applis: _applis,
             icone: _icone,
             lancer: widget.systeme.lancer,
+            installer: _installer,
           ),
           Onglet.ambiance => Ambiance(teinte: _teinte, choisir: _choisirTeinte),
           Onglet.reglages => Reglages(systeme: widget.systeme),

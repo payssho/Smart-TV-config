@@ -51,7 +51,8 @@ const applisProjecteur = [
   Appli(paquet: 'com.exemple.navigateur', nom: 'Navigateur'),
   Appli(paquet: 'com.google.android.youtube.tv', nom: 'YouTube', tv: true),
   Appli(paquet: 'com.exemple.lecteur', nom: 'Lecteur', tv: true),
-  Appli(paquet: 'com.netflix.ninja', nom: 'Netflix', tv: true),
+  Appli(paquet: 'com.netflix.mediaclient', nom: 'Netflix'),
+  Appli(paquet: 'deezer.android.app', nom: 'Deezer'),
   Appli(paquet: 'com.canal.android.canal', nom: 'CANAL+', tv: true),
 ];
 
@@ -93,13 +94,27 @@ String? libelleFocus() {
 void main() {
   group('ranger', () {
     test('met les favoris dans l\'ordre prévu, puis les applis TV', () {
-      final (:favoris, :autres) = ranger(applisProjecteur);
-      expect(favoris.map((a) => a.nom), ['Netflix', 'CANAL+', 'YouTube']);
+      final (:favoris, :manquants, :autres) = ranger(applisProjecteur);
+      expect(favoris.map((a) => a.nom), [
+        'Netflix',
+        'CANAL+',
+        'YouTube',
+        'Deezer',
+      ]);
+      expect(manquants.map((s) => s.nom), ['Twitch']);
       expect(autres.map((a) => a.nom), ['Lecteur', 'Navigateur']);
     });
 
+    test('ignore Netflix TV, qui ne marche pas en Widevine L3', () {
+      final (:favoris, manquants: _, :autres) = ranger(const [
+        Appli(paquet: 'com.netflix.ninja', nom: 'Netflix TV', tv: true),
+      ]);
+      expect(favoris, isEmpty);
+      expect(autres.single.nom, 'Netflix TV');
+    });
+
     test('préfère la version TV d\'un service quand les deux existent', () {
-      final (:favoris, autres: _) = ranger(const [
+      final (:favoris, manquants: _, autres: _) = ranger(const [
         Appli(paquet: 'com.google.android.youtube', nom: 'YouTube mobile'),
         Appli(paquet: 'com.google.android.youtube.tv', nom: 'YouTube TV'),
       ]);
@@ -111,7 +126,7 @@ void main() {
     final systeme = await demarrer(tester);
     expect(libelleFocus(), 'Netflix');
     await touche(tester, LogicalKeyboardKey.select);
-    expect(systeme.lances, ['com.netflix.ninja']);
+    expect(systeme.lances, ['com.netflix.mediaclient']);
   });
 
   testWidgets('la croix mène à Ambiance et la teinte choisie est gardée', (
@@ -128,6 +143,19 @@ void main() {
     expect(libelleFocus(), 'Lune');
     await touche(tester, LogicalKeyboardKey.enter);
     expect(systeme.prefs['teinte'], 'Lune');
+  });
+
+  testWidgets('une appli absente s\'installe depuis le Play Store', (
+    tester,
+  ) async {
+    final systeme = await demarrer(tester);
+    await touche(tester, LogicalKeyboardKey.arrowDown);
+    expect(libelleFocus(), 'Installer Twitch');
+    await touche(tester, LogicalKeyboardKey.select);
+    expect(systeme.essais, [
+      'market://details?id=tv.twitch.android.app',
+      'https://play.google.com/store/apps/details?id=tv.twitch.android.app',
+    ]);
   });
 
   testWidgets('Trapèze retombe sur les réglages d\'affichage', (tester) async {

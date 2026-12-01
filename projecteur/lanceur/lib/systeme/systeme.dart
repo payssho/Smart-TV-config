@@ -11,17 +11,20 @@ class Appli {
   final bool tv;
 }
 
-/// Écran de réglages à ouvrir : par action Android, ou par composant explicite
-/// (« paquet/.Activite ») pour les écrans du fabricant.
+/// Écran à ouvrir : par action Android, par composant explicite
+/// (« paquet/.Activite ») pour les écrans du fabricant, ou par lien
+/// (fiche Play Store).
 class Cible {
-  const Cible.action(String this.action) : composant = null;
-  const Cible.composant(String this.composant) : action = null;
+  const Cible.action(String this.action) : composant = null, lien = null;
+  const Cible.composant(String this.composant) : action = null, lien = null;
+  const Cible.lien(String this.lien) : action = null, composant = null;
 
   final String? action;
   final String? composant;
+  final String? lien;
 
   @override
-  String toString() => action ?? composant!;
+  String toString() => action ?? composant ?? lien!;
 }
 
 /// Mémoire vive, en octets.
@@ -73,6 +76,7 @@ class SystemeAndroid implements Systeme {
       await _canal.invokeMethod<bool>('ouvrir', {
         'action': cible.action,
         'composant': cible.composant,
+        'lien': cible.lien,
       }) ??
       false;
 

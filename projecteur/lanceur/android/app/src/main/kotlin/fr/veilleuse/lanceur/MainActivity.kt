@@ -9,6 +9,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -33,7 +34,11 @@ class MainActivity : FlutterActivity() {
                     "icone" -> reponse.success(icone(appel.argument<String>("paquet")!!))
                     "lancer" -> reponse.success(lancer(appel.argument<String>("paquet")!!))
                     "ouvrir" -> reponse.success(
-                        ouvrir(appel.argument<String>("action"), appel.argument<String>("composant"))
+                        ouvrir(
+                            appel.argument<String>("action"),
+                            appel.argument<String>("composant"),
+                            appel.argument<String>("lien"),
+                        )
                     )
                     "memoire" -> reponse.success(memoire())
                     "lirePref" -> reponse.success(prefs().getString(appel.argument<String>("cle"), null))
@@ -109,11 +114,13 @@ class MainActivity : FlutterActivity() {
 
     /**
      * Ouvre un écran de réglages, par action (« android.settings.WIFI_SETTINGS »)
-     * ou par composant explicite (« paquet/.Activite ») pour les réglages du
-     * fabricant. Renvoie false si rien ne répond : Dart essaie alors la suite.
+     * par composant explicite (« paquet/.Activite ») pour les réglages du
+     * fabricant, ou par lien (fiche Play Store « market://details?id=… »).
+     * Renvoie false si rien ne répond : Dart essaie alors la suite.
      */
-    private fun ouvrir(action: String?, composant: String?): Boolean {
+    private fun ouvrir(action: String?, composant: String?, lien: String?): Boolean {
         val intention = when {
+            lien != null -> Intent(Intent.ACTION_VIEW, Uri.parse(lien))
             composant != null -> {
                 val nom = ComponentName.unflattenFromString(composant) ?: return false
                 Intent().setComponent(nom)

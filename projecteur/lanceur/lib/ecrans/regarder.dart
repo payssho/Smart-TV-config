@@ -15,6 +15,7 @@ class Regarder extends StatelessWidget {
     required this.applis,
     required this.icone,
     required this.lancer,
+    required this.installer,
   });
 
   /// null tant que la liste n'est pas arrivée.
@@ -22,11 +23,14 @@ class Regarder extends StatelessWidget {
   final Future<Uint8List?> Function(String paquet) icone;
   final Future<bool> Function(String paquet) lancer;
 
+  /// Ouvre la fiche Play Store d'un service absent.
+  final void Function(Service service) installer;
+
   @override
   Widget build(BuildContext context) {
     final liste = applis;
     if (liste == null) return const SizedBox.shrink();
-    final (:favoris, :autres) = ranger(liste);
+    final (:favoris, :manquants, :autres) = ranger(liste);
     return SingleChildScrollView(
       clipBehavior: Clip.none,
       child: Column(
@@ -48,6 +52,43 @@ class Regarder extends StatelessWidget {
                   ),
               ],
             ),
+          if (manquants.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            Wrap(
+              spacing: 16,
+              runSpacing: 16,
+              children: [
+                for (final (i, s) in manquants.indexed)
+                  Tuile(
+                    libelle: 'Installer ${s.nom}',
+                    autofocus: favoris.isEmpty && i == 0,
+                    largeur: 200,
+                    hauteur: 64,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    fond: Colors.transparent,
+                    onActive: () => installer(s),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.add_rounded,
+                          size: 26,
+                          color: Veilleuse.brume,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            s.nom,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ],
           if (autres.isNotEmpty) ...[
             const SizedBox(height: 32),
             Wrap(
@@ -61,7 +102,7 @@ class Regarder extends StatelessWidget {
                     lancer: lancer,
                     largeur: 176,
                     hauteur: 99,
-                    autofocus: favoris.isEmpty && i == 0,
+                    autofocus: favoris.isEmpty && manquants.isEmpty && i == 0,
                   ),
               ],
             ),

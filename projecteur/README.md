@@ -107,7 +107,7 @@ redémarrage : **482 Mo** (313 Mo au départ). Miracast gardé.
 
 ```sh
 cd projecteur/lanceur
-flutter test          # 6 tests : rangement, focus, Ambiance, Réglages, Retour
+flutter test          # rangement, focus, Play Store, Ambiance, Réglages, Retour
 flutter analyze
 ```
 

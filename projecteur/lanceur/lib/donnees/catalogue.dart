@@ -2,34 +2,52 @@ import 'package:material_ui/material_ui.dart';
 
 import '../systeme/systeme.dart';
 
-/// Applis mises en avant dans « Regarder », dans cet ordre (usages prioritaires
-/// de Marius, ADR 0014). Plusieurs paquets possibles par service : version TV
-/// d'abord, version mobile ensuite. Les autres applis vont dans la grille.
-const favoris = <String, List<String>>{
-  'Netflix': ['com.netflix.ninja', 'com.netflix.mediaclient'],
-  'Canal+': ['com.canal.android.canal'],
-  'YouTube': ['com.google.android.youtube.tv', 'com.google.android.youtube'],
-  'Twitch': ['tv.twitch.android.app'],
-  'Prime Video': [
-    'com.amazon.amazonvideo.livingroom',
-    'com.amazon.avod.thirdpartyclient',
-  ],
-  'Disney+': ['com.disney.disneyplus'],
-  'Deezer': ['deezer.android.app'],
-};
+/// Un service mis en avant dans « Regarder ». Plusieurs paquets possibles :
+/// version TV d'abord, version mobile ensuite. [aInstaller] est le paquet
+/// proposé dans le Play Store quand aucun n'est installé.
+class Service {
+  const Service(this.nom, this.paquets, {required this.aInstaller});
 
-/// Range les applis : favoris présents (dans l'ordre ci-dessus), puis le
-/// reste, applis TV d'abord, par nom.
-({List<Appli> favoris, List<Appli> autres}) ranger(List<Appli> applis) {
+  final String nom;
+  final List<String> paquets;
+  final String aInstaller;
+}
+
+/// Services voulus par Marius (2026-12-02), dans cet ordre. Netflix : la
+/// version téléphone seulement, la version TV (`com.netflix.ninja`) exige
+/// Widevine L1 et ne marche pas sur ce projecteur (L3).
+const services = <Service>[
+  Service('Netflix', [
+    'com.netflix.mediaclient',
+  ], aInstaller: 'com.netflix.mediaclient'),
+  Service('Canal+', [
+    'com.canal.android.canal',
+  ], aInstaller: 'com.canal.android.canal'),
+  Service('YouTube', [
+    'com.google.android.youtube.tv',
+    'com.google.android.youtube',
+  ], aInstaller: 'com.google.android.youtube.tv'),
+  Service('Twitch', [
+    'tv.twitch.android.app',
+    'tv.twitch.android.viewer',
+  ], aInstaller: 'tv.twitch.android.app'),
+  Service('Deezer', ['deezer.android.app'], aInstaller: 'deezer.android.app'),
+];
+
+/// Range les applis : services présents (dans l'ordre ci-dessus), services
+/// absents (à installer), puis le reste, applis TV d'abord, par nom.
+({List<Appli> favoris, List<Service> manquants, List<Appli> autres}) ranger(
+  List<Appli> applis,
+) {
   final parPaquet = {for (final a in applis) a.paquet: a};
   final enAvant = <Appli>[];
-  for (final paquets in favoris.values) {
-    for (final p in paquets) {
-      final a = parPaquet[p];
-      if (a != null) {
-        enAvant.add(a);
-        break;
-      }
+  final manquants = <Service>[];
+  for (final s in services) {
+    final a = s.paquets.map((p) => parPaquet[p]).nonNulls.firstOrNull;
+    if (a == null) {
+      manquants.add(s);
+    } else {
+      enAvant.add(a);
     }
   }
   final pris = {for (final a in enAvant) a.paquet};
@@ -41,8 +59,15 @@ const favoris = <String, List<String>>{
         if (a.tv != b.tv) return a.tv ? -1 : 1;
         return a.nom.toLowerCase().compareTo(b.nom.toLowerCase());
       });
-  return (favoris: enAvant, autres: autres);
+  return (favoris: enAvant, manquants: manquants, autres: autres);
 }
+
+/// Fiche Play Store d'un paquet : l'appli Play Store d'abord, le site
+/// ensuite (si le Play Store est désactivé ou absent).
+List<Cible> ciblesInstaller(String paquet) => [
+  Cible.lien('market://details?id=$paquet'),
+  Cible.lien('https://play.google.com/store/apps/details?id=$paquet'),
+];
 
 /// Un raccourci de l'onglet Réglages : on essaie les cibles dans l'ordre,
 /// la première qui s'ouvre gagne.
