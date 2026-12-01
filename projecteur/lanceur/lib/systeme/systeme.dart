@@ -12,19 +12,33 @@ class Appli {
 }
 
 /// Écran à ouvrir : par action Android, par composant explicite
-/// (« paquet/.Activite ») pour les écrans du fabricant, ou par lien
-/// (fiche Play Store).
+/// (« paquet/.Activite ») pour les écrans du fabricant, par lien (fiche
+/// Play Store), ou par paquet (appli lancée normalement).
 class Cible {
-  const Cible.action(String this.action) : composant = null, lien = null;
-  const Cible.composant(String this.composant) : action = null, lien = null;
-  const Cible.lien(String this.lien) : action = null, composant = null;
+  const Cible.action(String this.action)
+    : composant = null,
+      lien = null,
+      paquet = null;
+  const Cible.composant(String this.composant)
+    : action = null,
+      lien = null,
+      paquet = null;
+  const Cible.lien(String this.lien)
+    : action = null,
+      composant = null,
+      paquet = null;
+  const Cible.paquet(String this.paquet)
+    : action = null,
+      composant = null,
+      lien = null;
 
   final String? action;
   final String? composant;
   final String? lien;
+  final String? paquet;
 
   @override
-  String toString() => action ?? composant ?? lien!;
+  String toString() => action ?? composant ?? lien ?? paquet!;
 }
 
 /// Mémoire vive, en octets.
@@ -72,13 +86,16 @@ class SystemeAndroid implements Systeme {
       await _canal.invokeMethod<bool>('lancer', {'paquet': paquet}) ?? false;
 
   @override
-  Future<bool> ouvrir(Cible cible) async =>
-      await _canal.invokeMethod<bool>('ouvrir', {
-        'action': cible.action,
-        'composant': cible.composant,
-        'lien': cible.lien,
-      }) ??
-      false;
+  Future<bool> ouvrir(Cible cible) async {
+    final paquet = cible.paquet;
+    if (paquet != null) return lancer(paquet);
+    return await _canal.invokeMethod<bool>('ouvrir', {
+          'action': cible.action,
+          'composant': cible.composant,
+          'lien': cible.lien,
+        }) ??
+        false;
+  }
 
   @override
   Future<Memoire?> memoire() async {

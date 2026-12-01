@@ -79,30 +79,53 @@ class Reglage {
   final List<Cible> cibles;
 }
 
-/// Écrans du fabricant (trapèze, mise au point), relevés par l'inventaire du
-/// 2026-12-01 (build UI_Veng.projector.20240716). Les écrans « Projection »
-/// des réglages du fabricant sont les candidats les plus probables pour le
-/// trapèze, à confirmer sur l'appareil. Aucun écran de mise au point trouvé.
-/// Si une cible ne s'ouvre pas, on retombe sur les réglages d'affichage.
+/// Écrans du fabricant, relevés par l'inventaire du 2026-12-01 (build
+/// UI_Veng.projector.20240716). « Projection » des réglages du fabricant
+/// porte le trapèze (à confirmer sur l'appareil) ; les variantes 2 et 3
+/// existent sur d'autres lots du HY300 Pro. La mise au point tourne dans
+/// `com.htc.closedialog` (ManualFocusService), sans écran connu : on essaie
+/// l'écran Projection, qui la propose souvent, puis l'affichage.
 const ciblesTrapeze = <Cible>[
   Cible.composant('com.htc.htcsettings/com.htc.activity.ProjectionActivity'),
+  Cible.composant('com.htc.htcsettings/com.htc.activity.ProjectionActivity2'),
+  Cible.composant('com.htc.htcsettings/com.htc.activity.ProjectionActivity3'),
 ];
-const ciblesMiseAuPoint = <Cible>[];
+const ciblesMiseAuPoint = <Cible>[
+  Cible.composant('com.htc.htcsettings/com.htc.activity.ProjectionActivity'),
+];
 
+/// Entrée HDMI : lecteur d'entrée vidéo Allwinner, puis sélecteur de source.
+const ciblesSources = <Cible>[
+  Cible.composant('com.softwinner.vis/.VideoInputActivity'),
+  Cible.composant('com.softwinner.awsource/.MainActivity'),
+];
+
+/// Recopie de l'écran du téléphone (Miracast), gardée par Marius.
+const ciblesRecopie = <Cible>[
+  Cible.paquet('com.softwinner.miracastReceiver'),
+  Cible.action('android.settings.CAST_SETTINGS'),
+];
+
+const _affichage = Cible.action('android.settings.DISPLAY_SETTINGS');
+
+/// Raccourcis de l'onglet Réglages : d'abord ce qui est propre au projecteur,
+/// puis Android.
 final reglages = <Reglage>[
+  const Reglage('Trapèze', Icons.crop_free_rounded, [
+    ...ciblesTrapeze,
+    _affichage,
+  ]),
+  const Reglage('Netteté', Icons.center_focus_strong_rounded, [
+    ...ciblesMiseAuPoint,
+    _affichage,
+  ]),
+  const Reglage('HDMI', Icons.settings_input_hdmi_rounded, ciblesSources),
+  const Reglage('Recopie', Icons.cast_rounded, ciblesRecopie),
   const Reglage('Wi-Fi', Icons.wifi_rounded, [
     Cible.action('android.settings.WIFI_SETTINGS'),
   ]),
   const Reglage('Bluetooth', Icons.bluetooth_rounded, [
     Cible.action('android.settings.BLUETOOTH_SETTINGS'),
-  ]),
-  const Reglage('Trapèze', Icons.crop_free_rounded, [
-    ...ciblesTrapeze,
-    Cible.action('android.settings.DISPLAY_SETTINGS'),
-  ]),
-  const Reglage('Netteté', Icons.center_focus_strong_rounded, [
-    ...ciblesMiseAuPoint,
-    Cible.action('android.settings.DISPLAY_SETTINGS'),
   ]),
   const Reglage('Son', Icons.volume_up_rounded, [
     Cible.action('android.settings.SOUND_SETTINGS'),

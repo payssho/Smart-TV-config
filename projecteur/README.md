@@ -116,7 +116,11 @@ L'APK se construit en CI (le conteneur de l'agent n'a pas de SDK Android).
 ## Reste à faire avec le vrai projecteur
 
 - Confirmer que `com.htc.htcsettings/com.htc.activity.ProjectionActivity`
-  ouvre bien le trapèze (sinon `ProjectionActivity2` ou `3`).
+  ouvre bien le trapèze (le lanceur essaie ensuite `ProjectionActivity2`
+  et `3`), et chercher l'écran de mise au point (`com.htc.closedialog`).
+- Vérifier que la tuile HDMI ouvre `com.softwinner.vis/.VideoInputActivity`
+  (sinon `com.softwinner.awsource/.MainActivity`) et que Recopie lance
+  Miracast.
 - Décider du sort de `com.htc.htcotaupdate` (mise à jour du fabricant) et
   tester `com.htc.closedialog` avant de l'alléger.
 - Vérifier que la touche Accueil de la télécommande mène bien à Veilleuse ;

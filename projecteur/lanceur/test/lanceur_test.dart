@@ -169,12 +169,30 @@ void main() {
     expect(libelleFocus(), 'Réglages');
     expect(find.text('Mémoire libre : 412 Mo sur 1024 Mo'), findsOneWidget);
     await touche(tester, LogicalKeyboardKey.arrowDown);
-    expect(libelleFocus(), 'Wi-Fi');
-    await touche(tester, LogicalKeyboardKey.arrowRight);
-    await touche(tester, LogicalKeyboardKey.arrowRight);
     expect(libelleFocus(), 'Trapèze');
     await touche(tester, LogicalKeyboardKey.select);
-    expect(systeme.essais.last, 'android.settings.DISPLAY_SETTINGS');
+    expect(systeme.essais, [
+      'com.htc.htcsettings/com.htc.activity.ProjectionActivity',
+      'com.htc.htcsettings/com.htc.activity.ProjectionActivity2',
+      'com.htc.htcsettings/com.htc.activity.ProjectionActivity3',
+      'android.settings.DISPLAY_SETTINGS',
+    ]);
+  });
+
+  testWidgets('HDMI ouvre l\'entrée vidéo du fabricant', (tester) async {
+    final systeme = await demarrer(
+      tester,
+      ciblesOuvrables: {'com.softwinner.vis/.VideoInputActivity'},
+    );
+    await touche(tester, LogicalKeyboardKey.arrowUp);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    await touche(tester, LogicalKeyboardKey.arrowDown);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    expect(libelleFocus(), 'HDMI');
+    await touche(tester, LogicalKeyboardKey.select);
+    expect(systeme.essais, ['com.softwinner.vis/.VideoInputActivity']);
   });
 
   testWidgets('Retour remonte aux onglets sans jamais quitter', (tester) async {
