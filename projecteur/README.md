@@ -58,6 +58,13 @@ Le lanceur se télécharge dans les artefacts du workflow « Projecteur »
 (`lanceur-veilleuse-apk`). Il est construit pour `armeabi-v7a` seul. Seuil de
 repli vers un lanceur natif Kotlin : plus de **90 Mo de PSS** au repos.
 
+## Premier passage (2026-12-01)
+
+Sauvegarde complète faite sur le PC de Marius (7 818 182 656 octets ; les 17
+partitions système vérifiées une à une contre le projecteur). Allègement :
+13 paquets désactivés, aucun refus. Animations à 0,5. Mémoire disponible au
+repos : **313 Mo avant, 483 Mo après** (+169 Mo), sans redémarrage.
+
 ## Flasher un firmware ? Pas maintenant
 
 - Le menu **Local Upgrade** n'installe que des `update.zip` signés par le

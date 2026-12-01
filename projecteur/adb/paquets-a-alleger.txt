@@ -29,6 +29,6 @@ com.htc.eventuploadservice
 com.hotack.screensaversdk
 
 # Mise à jour du fabricant (22 Mo au repos, lancée au démarrage). La couper
-# bloque aussi d'éventuels correctifs officiels. Protégée par le motif *ota* :
-# à décider avec Marius avant de la décommenter ET de retirer *ota*.
+# bloque aussi d'éventuels correctifs officiels. Protégée par le motif *otaupdate* :
+# à décider avec Marius avant de la décommenter ET de retirer ce motif.
 # com.htc.htcotaupdate

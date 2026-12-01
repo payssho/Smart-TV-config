@@ -88,4 +88,6 @@ com.allwinnertech.*
 *focus*
 *projector*
 *hdmi*
-*ota*
+# Mises à jour (« *ota* » attrapait aussi « hotack »)
+*otaupdate*
+*.ota*
