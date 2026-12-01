@@ -67,7 +67,7 @@ Future<SystemeFactice> demarrer(
     liste: applisProjecteur,
     ciblesOuvrables: ciblesOuvrables,
   );
-  await tester.pumpWidget(LanceurApp(systeme: systeme));
+  await tester.pumpWidget(LanceurApp(systeme: systeme, anime: false));
   await tester.pumpAndSettle();
   return systeme;
 }
@@ -129,7 +129,7 @@ void main() {
     expect(systeme.lances, ['com.netflix.mediaclient']);
   });
 
-  testWidgets('la croix mène à Ambiance et la teinte choisie est gardée', (
+  testWidgets('la croix mène à Ambiance, fond et lueur sont gardés', (
     tester,
   ) async {
     final systeme = await demarrer(tester);
@@ -139,6 +139,14 @@ void main() {
     expect(libelleFocus(), 'Ambiance');
     expect(find.text('Lune'), findsOneWidget);
     await touche(tester, LogicalKeyboardKey.arrowDown);
+    expect(libelleFocus(), 'Lucioles');
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    expect(libelleFocus(), 'Braises');
+    await touche(tester, LogicalKeyboardKey.enter);
+    expect(systeme.prefs['fond'], 'braises');
+    await touche(tester, LogicalKeyboardKey.arrowDown);
+    await touche(tester, LogicalKeyboardKey.arrowLeft);
+    expect(libelleFocus(), 'Braise');
     await touche(tester, LogicalKeyboardKey.arrowRight);
     expect(libelleFocus(), 'Lune');
     await touche(tester, LogicalKeyboardKey.enter);

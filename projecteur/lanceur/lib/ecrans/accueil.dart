@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../donnees/catalogue.dart';
 import '../systeme/systeme.dart';
+import '../ui/fond.dart';
 import '../ui/theme.dart';
 import '../ui/tuile.dart';
 import 'ambiance.dart';
@@ -25,9 +26,12 @@ enum Onglet {
 /// Écran d'accueil : barre d'onglets en haut, contenu de l'onglet dessous.
 /// L'onglet change dès qu'il reçoit le focus, comme sur les interfaces TV.
 class Accueil extends StatefulWidget {
-  const Accueil({super.key, required this.systeme});
+  const Accueil({super.key, required this.systeme, this.anime = true});
 
   final Systeme systeme;
+
+  /// Faux dans les tests : le fond reste immobile.
+  final bool anime;
 
   @override
   State<Accueil> createState() => _AccueilState();
@@ -37,6 +41,7 @@ class _AccueilState extends State<Accueil> {
   Onglet _onglet = Onglet.regarder;
   List<Appli>? _applis;
   Teinte _teinte = teintes.first;
+  Fond _fond = Fond.lucioles;
   final _icones = <String, Future<Uint8List?>>{};
   final _focusOnglets = {for (final o in Onglet.values) o: FocusNode()};
   final _focusContenu = FocusNode(skipTraversal: true);
@@ -68,8 +73,18 @@ class _AccueilState extends State<Accueil> {
 
   Future<void> _lireTeinte() async {
     final nom = await widget.systeme.lirePref('teinte');
+    final fond = await widget.systeme.lirePref('fond');
     final t = teintes.where((t) => t.nom == nom).firstOrNull;
-    if (t != null && mounted) setState(() => _teinte = t);
+    if (!mounted) return;
+    setState(() {
+      if (t != null) _teinte = t;
+      _fond = Fond.depuisNom(fond);
+    });
+  }
+
+  void _choisirFond(Fond f) {
+    setState(() => _fond = f);
+    widget.systeme.ecrirePref('fond', f.name);
   }
 
   void _choisirTeinte(Teinte t) {
@@ -121,7 +136,14 @@ class _AccueilState extends State<Accueil> {
           child: Scaffold(
             body: Stack(
               children: [
-                Positioned.fill(child: _Halo(couleur: _teinte.couleur)),
+                Positioned.fill(
+                  child: FondAnime(
+                    couleur: _teinte.couleur,
+                    intensite: _teinte.couleur == Colors.black ? 0 : 1,
+                    type: _fond,
+                    anime: widget.anime,
+                  ),
+                ),
                 Padding(
                   padding: Veilleuse.margeSure,
                   child: Column(
@@ -200,7 +222,12 @@ class _AccueilState extends State<Accueil> {
             lancer: widget.systeme.lancer,
             installer: _installer,
           ),
-          Onglet.ambiance => Ambiance(teinte: _teinte, choisir: _choisirTeinte),
+          Onglet.ambiance => Ambiance(
+            teinte: _teinte,
+            choisir: _choisirTeinte,
+            fond: _fond,
+            choisirFond: _choisirFond,
+          ),
           Onglet.reglages => Reglages(systeme: widget.systeme),
         },
       ),
@@ -210,31 +237,6 @@ class _AccueilState extends State<Accueil> {
 
 class _RetourIntent extends Intent {
   const _RetourIntent();
-}
-
-/// Halo de lumière fixe dans un coin : la teinte d'ambiance, sans animation
-/// (1 Go de RAM partagé avec Netflix, rien ne doit tourner en fond).
-class _Halo extends StatelessWidget {
-  const _Halo({required this.couleur});
-
-  final Color couleur;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 400),
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: const Alignment(-0.9, -1.1),
-          radius: 1.3,
-          colors: [
-            couleur.withValues(alpha: couleur == Colors.black ? 0 : 0.22),
-            Veilleuse.nuit.withValues(alpha: 0),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// Heure en haut à droite, mise à jour à la minute.
