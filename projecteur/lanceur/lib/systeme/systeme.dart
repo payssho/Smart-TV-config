@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import '../lumieres/maison.dart';
+
 /// Une appli lançable du projecteur.
 class Appli {
   const Appli({required this.paquet, required this.nom, this.tv = false});
@@ -111,4 +113,18 @@ class SystemeAndroid implements Systeme {
   @override
   Future<void> ecrirePref(String cle, String valeur) =>
       _canal.invokeMethod<void>('ecrirePref', {'cle': cle, 'valeur': valeur});
+}
+
+/// Les réglages du lanceur servent aussi de stockage aux lampes.
+class StockageSysteme implements Stockage {
+  const StockageSysteme(this.systeme);
+
+  final Systeme systeme;
+
+  @override
+  Future<String?> lire(String cle) => systeme.lirePref(cle);
+
+  @override
+  Future<void> ecrire(String cle, String valeur) =>
+      systeme.ecrirePref(cle, valeur);
 }

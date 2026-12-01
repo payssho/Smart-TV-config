@@ -4,6 +4,14 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
+    <!-- Lampes (ADR 0026) : ampoules WiZ en UDP sur le réseau local, ruban
+         iStrip+ en Bluetooth basse consommation. Connexion à une adresse
+         connue, sans balayage : pas de permission de localisation. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
     <application
         android:label="Veilleuse"
         android:name="${applicationName}"

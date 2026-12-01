@@ -139,6 +139,8 @@ void main() {
     expect(libelleFocus(), 'Ambiance');
     expect(find.text('Lune'), findsOneWidget);
     await touche(tester, LogicalKeyboardKey.arrowDown);
+    expect(libelleFocus(), 'Film');
+    await touche(tester, LogicalKeyboardKey.arrowDown);
     expect(libelleFocus(), 'Lucioles');
     await touche(tester, LogicalKeyboardKey.arrowRight);
     expect(libelleFocus(), 'Braises');

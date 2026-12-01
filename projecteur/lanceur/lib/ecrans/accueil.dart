@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../donnees/catalogue.dart';
+import '../lumieres/maison.dart';
 import '../systeme/systeme.dart';
 import '../ui/fond.dart';
 import '../ui/theme.dart';
 import '../ui/tuile.dart';
 import 'ambiance.dart';
+import 'lumieres.dart';
 import 'regarder.dart';
 import 'reglages.dart';
 
@@ -26,9 +28,17 @@ enum Onglet {
 /// Écran d'accueil : barre d'onglets en haut, contenu de l'onglet dessous.
 /// L'onglet change dès qu'il reçoit le focus, comme sur les interfaces TV.
 class Accueil extends StatefulWidget {
-  const Accueil({super.key, required this.systeme, this.anime = true});
+  const Accueil({
+    super.key,
+    required this.systeme,
+    this.anime = true,
+    this.maison,
+  });
 
   final Systeme systeme;
+
+  /// Lampes de la maison ; créées sur [systeme] si absentes.
+  final Maison? maison;
 
   /// Faux dans les tests : le fond reste immobile.
   final bool anime;
@@ -46,12 +56,15 @@ class _AccueilState extends State<Accueil> {
   final _focusOnglets = {for (final o in Onglet.values) o: FocusNode()};
   final _focusContenu = FocusNode(skipTraversal: true);
   late final AppLifecycleListener _cycle;
+  late final Maison _maison =
+      widget.maison ?? Maison(stockage: StockageSysteme(widget.systeme));
 
   @override
   void initState() {
     super.initState();
     _charger();
     _lireTeinte();
+    _maison.charger();
     // Au retour d'une appli : la liste a pu changer (installation, retrait).
     _cycle = AppLifecycleListener(onResume: _charger);
   }
@@ -59,6 +72,7 @@ class _AccueilState extends State<Accueil> {
   @override
   void dispose() {
     _cycle.dispose();
+    if (widget.maison == null) _maison.dispose();
     for (final f in _focusOnglets.values) {
       f.dispose();
     }
@@ -227,6 +241,7 @@ class _AccueilState extends State<Accueil> {
             choisir: _choisirTeinte,
             fond: _fond,
             choisirFond: _choisirFond,
+            lumieres: SectionLumieres(maison: _maison),
           ),
           Onglet.reglages => Reglages(systeme: widget.systeme),
         },
