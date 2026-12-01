@@ -40,7 +40,8 @@ for ((i = debut; i < total_mio; i += morceau)); do
   ((attendu > total)) && attendu=$total
   # exec-out : flux binaire brut ; le texte de dd part vers /dev/null côté
   # projecteur, sinon il se mêlerait aux octets.
-  adb exec-out "dd if=/dev/block/mmcblk0 bs=$bloc skip=$i count=$n 2>/dev/null" >>"$image"
+  # timeout : un transfert USB peut caler sans rendre la main (vu le 1/12).
+  timeout 300 adb exec-out "dd if=/dev/block/mmcblk0 bs=$bloc skip=$i count=$n 2>/dev/null" >>"$image" || true
   obtenu="$(taille_fichier "$image")"
   if ((obtenu != attendu)); then
     truncate -s $((i * bloc)) "$image"
