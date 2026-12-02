@@ -66,7 +66,13 @@ class _AccueilState extends State<Accueil> {
     _lireTeinte();
     _maison.charger();
     // Au retour d'une appli : la liste a pu changer (installation, retrait).
-    _cycle = AppLifecycleListener(onResume: _charger);
+    // La télécommande a pu envoyer de nouvelles lampes pendant ce temps.
+    _cycle = AppLifecycleListener(
+      onResume: () {
+        _charger();
+        _maison.charger();
+      },
+    );
   }
 
   @override

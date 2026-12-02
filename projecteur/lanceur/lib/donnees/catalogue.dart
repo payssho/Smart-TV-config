@@ -133,6 +133,11 @@ final reglages = <Reglage>[
   const Reglage('Applis', Icons.apps_rounded, [
     Cible.action('android.settings.APPLICATION_SETTINGS'),
   ]),
+  // Le service de télécommande du téléphone (ADR 0027) s'y active ou s'y
+  // coupe ; adb/activer-telecommande.sh fait la même chose sans écran.
+  const Reglage('Téléphone', Icons.phonelink_rounded, [
+    Cible.action('android.settings.ACCESSIBILITY_SETTINGS'),
+  ]),
   const Reglage('Tout', Icons.tune_rounded, [
     Cible.action('android.settings.SETTINGS'),
   ]),

@@ -55,26 +55,7 @@ class MainActivity : FlutterActivity() {
 
     private fun prefs() = getSharedPreferences("veilleuse", Context.MODE_PRIVATE)
 
-    /** Applis lançables : celles prévues pour la TV d'abord, puis les autres. */
-    private fun applis(): List<Map<String, Any>> {
-        val vus = LinkedHashMap<String, Map<String, Any>>()
-        for ((categorie, tv) in listOf(
-            Intent.CATEGORY_LEANBACK_LAUNCHER to true,
-            Intent.CATEGORY_LAUNCHER to false,
-        )) {
-            val intention = Intent(Intent.ACTION_MAIN).addCategory(categorie)
-            for (info in packageManager.queryIntentActivities(intention, 0)) {
-                val paquet = info.activityInfo.packageName
-                if (paquet == packageName || vus.containsKey(paquet)) continue
-                vus[paquet] = mapOf(
-                    "paquet" to paquet,
-                    "nom" to info.loadLabel(packageManager).toString(),
-                    "tv" to tv,
-                )
-            }
-        }
-        return vus.values.toList()
-    }
+    private fun applis(): List<Map<String, Any>> = Applis.lister(this)
 
     /** Bannière TV si l'appli en a une, sinon son icône, en PNG. */
     private fun icone(paquet: String): ByteArray? = try {
@@ -105,12 +86,7 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun lancer(paquet: String): Boolean {
-        val intention = packageManager.getLeanbackLaunchIntentForPackage(paquet)
-            ?: packageManager.getLaunchIntentForPackage(paquet)
-            ?: return false
-        return demarrer(intention)
-    }
+    private fun lancer(paquet: String): Boolean = Applis.lancer(this, paquet)
 
     /**
      * Ouvre un écran de réglages, par action (« android.settings.WIFI_SETTINGS »)
@@ -131,13 +107,7 @@ class MainActivity : FlutterActivity() {
         return demarrer(intention)
     }
 
-    private fun demarrer(intention: Intent): Boolean = try {
-        startActivity(intention.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        true
-    } catch (e: Exception) {
-        // ActivityNotFoundException ou SecurityException (activité non exportée).
-        false
-    }
+    private fun demarrer(intention: Intent): Boolean = Applis.demarrer(this, intention)
 
     private fun memoire(): Map<String, Long> {
         val info = ActivityManager.MemoryInfo()

@@ -43,6 +43,7 @@ Chaque étape se défait. Rien ne s'applique sans `--appliquer`.
 | 3 | Réglages de performance | `adb/regler-perf.sh`, puis `--appliquer` | `adb/regler-perf.sh --annuler` |
 | 4 | Entretien (caches, compilation, quelques minutes) | `adb/regler-perf.sh --entretien` | rien à défaire |
 | 5 | Lanceur Veilleuse | `adb/installer-lanceur.sh app-release.apk` | `adb/installer-lanceur.sh --origine` |
+| 5 bis | Télécommande du téléphone (ADR 0027) | `adb/activer-telecommande.sh`, puis `--appliquer` | `adb/activer-telecommande.sh --annuler` |
 | 6 | Mesure après | `adb/mesurer.sh` | rien à défaire |
 | 7 | Fin de séance | `adb/couper-adb.sh` | réactiver le débogage dans les Options développeur |
 
@@ -123,5 +124,8 @@ L'APK se construit en CI (le conteneur de l'agent n'a pas de SDK Android).
   Miracast.
 - Décider du sort de `com.htc.htcotaupdate` (mise à jour du fabricant) et
   tester `com.htc.closedialog` avant de l'alléger.
+- Télécommande du téléphone : activation par adb, code affiché au mur,
+  pointeur et défilement dans Netflix, croix dans Canal+ et YouTube.
+- Lampes : diffusion WiZ en Wi-Fi, connexion BLE au ruban iStrip+.
 - Vérifier que la touche Accueil de la télécommande mène bien à Veilleuse ;
   sinon, piste d'un service d'accessibilité qui la redirige (sans root).
