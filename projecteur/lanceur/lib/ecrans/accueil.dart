@@ -230,10 +230,29 @@ class _AccueilState extends State<Accueil> {
     );
   }
 
+  /// Haut depuis la première rangée : vers l'onglet actif. Dans un onglet
+  /// qui défile (Ambiance), Flutter ne sort pas seul du défilement tant
+  /// qu'il n'est pas tout en haut ; on l'y aide.
+  KeyEventResult _toucheContenu(FocusNode _, KeyEvent e) {
+    if (e is KeyUpEvent || e.logicalKey != LogicalKeyboardKey.arrowUp) {
+      return KeyEventResult.ignored;
+    }
+    final actuel = FocusManager.instance.primaryFocus;
+    if (actuel == null) return KeyEventResult.ignored;
+    final avant = actuel.rect.top;
+    final bouge = actuel.focusInDirection(TraversalDirection.up);
+    final nouveau = FocusManager.instance.primaryFocus;
+    if (!bouge || (nouveau == actuel && actuel.rect.top >= avant)) {
+      _focusOnglets[_onglet]!.requestFocus();
+    }
+    return KeyEventResult.handled;
+  }
+
   Widget _contenu() {
     return Focus(
       focusNode: _focusContenu,
       canRequestFocus: false,
+      onKeyEvent: _toucheContenu,
       child: FocusTraversalGroup(
         child: switch (_onglet) {
           Onglet.regarder => Regarder(

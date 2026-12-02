@@ -153,6 +153,11 @@ void main() {
     expect(libelleFocus(), 'Lune');
     await touche(tester, LogicalKeyboardKey.enter);
     expect(systeme.prefs['teinte'], 'Lune');
+    // Remonter jusqu'aux onglets, même après avoir défilé.
+    for (var i = 0; i < 4; i++) {
+      await touche(tester, LogicalKeyboardKey.arrowUp);
+    }
+    expect(libelleFocus(), 'Ambiance');
   });
 
   testWidgets('une appli absente s\'installe depuis le Play Store', (
