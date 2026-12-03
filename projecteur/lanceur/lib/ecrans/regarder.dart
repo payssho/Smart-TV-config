@@ -188,7 +188,9 @@ class _TuileAppli extends StatelessWidget {
           Text(
             appli.nom,
             textAlign: TextAlign.center,
-            maxLines: 2,
+            // Un nom d'un seul mot (« MiracastReceiver ») ne se coupe pas au
+            // milieu : une ligne, avec points de suspension.
+            maxLines: appli.nom.trim().contains(' ') ? 2 : 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodyLarge!
                 .copyWith(fontSize: 16, height: 1.15, color: Veilleuse.lin),

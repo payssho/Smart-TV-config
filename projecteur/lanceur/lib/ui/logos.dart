@@ -87,8 +87,17 @@ class LogoMarque extends StatelessWidget {
       return SizedBox(
         height: taille,
         child: Center(
-          child: Text(
-            'CANAL+',
+          child: Text.rich(
+            TextSpan(
+              text: 'CANAL',
+              children: [
+                // Le « + » du logo est plus gros que les lettres et détaché.
+                TextSpan(
+                  text: '\u200A+',
+                  style: TextStyle(fontSize: taille * 0.62),
+                ),
+              ],
+            ),
             maxLines: 1,
             style: TextStyle(
               fontFamily: Veilleuse.policeEtroite,
