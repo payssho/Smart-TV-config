@@ -206,20 +206,12 @@ class _AccueilState extends State<Accueil> {
             Tuile(
               focusNode: _focusOnglets[o],
               libelle: o.nom,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              fond: o == _onglet ? Veilleuse.ardoise : Colors.transparent,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               onFocus: (f) {
                 if (f && _onglet != o) setState(() => _onglet = o);
               },
               onActive: () => setState(() => _onglet = o),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(o.icone, size: 24, color: Veilleuse.lin),
-                  const SizedBox(width: 8),
-                  Text(o.nom, style: Theme.of(context).textTheme.titleMedium),
-                ],
-              ),
+              child: _EtiquetteOnglet(onglet: o, actif: o == _onglet),
             ),
             const SizedBox(width: 12),
           ],
@@ -271,6 +263,47 @@ class _AccueilState extends State<Accueil> {
           Onglet.reglages => Reglages(systeme: widget.systeme),
         },
       ),
+    );
+  }
+}
+
+/// Nom d'un onglet ; l'onglet ouvert est souligné d'ambre, les autres en
+/// retrait.
+class _EtiquetteOnglet extends StatelessWidget {
+  const _EtiquetteOnglet({required this.onglet, required this.actif});
+
+  final Onglet onglet;
+  final bool actif;
+
+  @override
+  Widget build(BuildContext context) {
+    final couleur = actif ? Veilleuse.lin : Veilleuse.brume;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(onglet.icone, size: 22, color: couleur),
+            const SizedBox(width: 8),
+            Text(
+              onglet.nom,
+              style: Theme.of(context).textTheme.titleMedium!
+                  .copyWith(color: couleur),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        AnimatedContainer(
+          duration: Veilleuse.dureeFocus,
+          height: 3,
+          width: actif ? 28 : 0,
+          decoration: BoxDecoration(
+            color: Veilleuse.ambre,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+      ],
     );
   }
 }

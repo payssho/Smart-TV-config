@@ -61,11 +61,13 @@ class MainActivity : FlutterActivity() {
 
     private fun applis(): List<Map<String, Any>> = Applis.lister(this)
 
-    /** Bannière TV si l'appli en a une, sinon son icône, en PNG. */
+    /**
+     * Icône de l'appli en PNG. Plus de bannière TV : elles arrivent chacune
+     * dans une case de sa couleur, ce qui faisait des pavés disparates sur le
+     * fond (2026-12-03) ; les services en avant ont leur marque vectorielle.
+     */
     private fun icone(paquet: String): ByteArray? = try {
-        val image = packageManager.getApplicationBanner(paquet)
-            ?: packageManager.getApplicationIcon(paquet)
-        enPng(image)
+        enPng(packageManager.getApplicationIcon(paquet))
     } catch (e: PackageManager.NameNotFoundException) {
         null
     }
@@ -74,10 +76,10 @@ class MainActivity : FlutterActivity() {
         val bitmap = if (image is BitmapDrawable && image.bitmap != null) {
             reduire(image.bitmap)
         } else {
-            // Icônes adaptatives ou vectorielles : on les dessine à 320 × 180
-            // au plus, assez pour une tuile en 720p, sans gâcher de mémoire.
-            val l = image.intrinsicWidth.coerceIn(1, 320)
-            val h = image.intrinsicHeight.coerceIn(1, 180)
+            // Icônes adaptatives ou vectorielles : dessinées à 192 px au plus,
+            // assez pour une tuile en 720p, sans gâcher de mémoire.
+            val l = image.intrinsicWidth.coerceIn(1, 192)
+            val h = image.intrinsicHeight.coerceIn(1, 192)
             Bitmap.createBitmap(l, h, Bitmap.Config.ARGB_8888).also {
                 val toile = Canvas(it)
                 image.setBounds(0, 0, l, h)
@@ -91,12 +93,12 @@ class MainActivity : FlutterActivity() {
     }
 
     /**
-     * Bannières et icônes à 320 × 180 au plus : certaines applis livrent des
-     * images de 1280 px, inutiles pour une tuile de 720p et coûteuses en
+     * Icônes à 192 px au plus : certaines applis livrent des
+     * images de 512 px ou plus, inutiles pour une tuile de 720p et coûteuses en
      * mémoire (PSS mesuré à 94 Mo le 2026-12-03, cible 90 Mo).
      */
     private fun reduire(b: Bitmap): Bitmap {
-        val echelle = minOf(320f / b.width, 180f / b.height, 1f)
+        val echelle = minOf(192f / b.width, 192f / b.height, 1f)
         if (echelle >= 1f) return b
         return Bitmap.createScaledBitmap(
             b,

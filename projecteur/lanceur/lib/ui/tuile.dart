@@ -15,7 +15,7 @@ class Tuile extends StatefulWidget {
     this.largeur,
     this.hauteur,
     this.padding = const EdgeInsets.all(16),
-    this.fond = Veilleuse.ardoise,
+    this.fond = Colors.transparent,
     this.libelle,
   });
 
@@ -73,7 +73,7 @@ class _TuileState extends State<Tuile> {
         child: GestureDetector(
           onTap: widget.onActive,
           child: AnimatedScale(
-            scale: _focus ? 1.06 : 1,
+            scale: _focus ? 1.05 : 1,
             duration: duree,
             curve: Curves.easeOutCubic,
             child: AnimatedContainer(
@@ -81,21 +81,16 @@ class _TuileState extends State<Tuile> {
               width: widget.largeur,
               height: widget.hauteur,
               padding: widget.padding,
+              // Rien autour d'une tuile au repos : elle est posée sur le fond.
+              // Au focus, une plaque à peine éclairée et un bord ambre, lisibles
+              // depuis le canapé sans halo ni ombre.
               decoration: BoxDecoration(
-                color: _focus ? Veilleuse.ardoiseClaire : widget.fond,
+                color: _focus ? Veilleuse.plaque : widget.fond,
                 borderRadius: BorderRadius.circular(Veilleuse.rayonTuile),
                 border: Border.all(
                   color: _focus ? Veilleuse.ambre : Colors.transparent,
-                  width: 3,
+                  width: 2.5,
                 ),
-                boxShadow: _focus
-                    ? [
-                        BoxShadow(
-                          color: Veilleuse.ambre.withValues(alpha: 0.28),
-                          blurRadius: 24,
-                        ),
-                      ]
-                    : const [],
               ),
               child: widget.child,
             ),

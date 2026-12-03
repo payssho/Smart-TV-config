@@ -129,9 +129,9 @@ class PeintreFond extends CustomPainter {
   static const _tour = 2 * math.pi;
   static const _luciole = Color(0xFFE6F08A);
 
-  /// Moitié moins de particules que la télé (profil 2 Go) : 1 Go ici.
-  static final List<_Particule> _lucioles = _semer(7, 14);
-  static final List<_Particule> _braises = _semer(11, 18);
+  /// Peu de particules : 1 Go de RAM, et un fond qui reste en retrait.
+  static final List<_Particule> _lucioles = _semer(7, 9);
+  static final List<_Particule> _braises = _semer(11, 14);
 
   static List<_Particule> _semer(int graine, int nombre) {
     final h = math.Random(graine);
@@ -161,7 +161,7 @@ class PeintreFond extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF0E111A), Veilleuse.nuit, Color(0xFF161A24)],
+          colors: [Color(0xFF0C0F18), Veilleuse.nuit, Color(0xFF121726)],
         ).createShader(ecran),
     );
     if (intensite > 0) _lueur(canvas, taille, t);
@@ -175,12 +175,13 @@ class PeintreFond extends CustomPainter {
     }
   }
 
-  /// La lampe hors champ, en haut à gauche, qui respire très lentement.
+  /// Une lueur basse et large, sous l'horizon, qui respire très lentement :
+  /// elle teinte la pièce sans tache derrière les tuiles du haut.
   void _lueur(Canvas canvas, Size taille, double t) {
     final souffle = 0.5 + 0.5 * math.sin(t * _tour * 4);
-    final rayon = taille.longestSide * (0.6 + 0.04 * souffle);
-    final centre = Offset(taille.width * 0.08, taille.height * -0.1);
-    final a = (0.22 + 0.05 * souffle) * intensite;
+    final rayon = taille.longestSide * (0.75 + 0.03 * souffle);
+    final centre = Offset(taille.width * 0.5, taille.height * 1.35);
+    final a = (0.16 + 0.03 * souffle) * intensite;
     canvas.drawRect(
       Offset.zero & taille,
       Paint()
@@ -212,10 +213,10 @@ class PeintreFond extends CustomPainter {
       final lueur = 0.22 + 0.78 * math.pow(onde, 3).toDouble();
       final proche = 0.55 + 0.45 * p.profondeur;
       final c = Offset(x * taille.width, y * taille.height);
-      final rayon = (12 + 24 * proche) * (0.6 + 0.4 * lueur);
+      final rayon = (8 + 16 * proche) * (0.6 + 0.4 * lueur);
       pinceau.shader = RadialGradient(
         colors: [
-          teinte.withValues(alpha: 0.8 * lueur * proche),
+          teinte.withValues(alpha: 0.6 * lueur * proche),
           teinte.withValues(alpha: 0.2 * lueur * proche),
           teinte.withValues(alpha: 0),
         ],

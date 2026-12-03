@@ -71,6 +71,22 @@ const paquetsMasques = {'com.netflix.ninja'};
   return (favoris: enAvant, manquants: manquants, autres: autres);
 }
 
+/// Les services dans l'ordre du catalogue, chacun avec son appli installée
+/// ou null s'il reste à installer : une seule rangée, mêmes tuiles.
+List<({Service service, Appli? appli})> servicesEnAvant(List<Appli> applis) {
+  final parPaquet = {
+    for (final a in applis)
+      if (!paquetsMasques.contains(a.paquet)) a.paquet: a,
+  };
+  return [
+    for (final s in services)
+      (
+        service: s,
+        appli: s.paquets.map((p) => parPaquet[p]).nonNulls.firstOrNull,
+      ),
+  ];
+}
+
 /// Fiche Play Store d'un paquet : l'appli Play Store d'abord, le site
 /// ensuite (si le Play Store est désactivé ou absent).
 List<Cible> ciblesInstaller(String paquet) => [

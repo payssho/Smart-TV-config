@@ -169,7 +169,10 @@ void main() {
     tester,
   ) async {
     final systeme = await demarrer(tester);
-    await touche(tester, LogicalKeyboardKey.arrowDown);
+    // Même rangée que les autres services, dans l'ordre du catalogue.
+    for (var i = 0; i < 3; i++) {
+      await touche(tester, LogicalKeyboardKey.arrowRight);
+    }
     expect(libelleFocus(), 'Installer Twitch');
     await touche(tester, LogicalKeyboardKey.select);
     expect(systeme.essais, [
