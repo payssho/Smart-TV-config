@@ -30,6 +30,7 @@ class _ReglagesState extends State<Reglages> {
 
   /// Essaie chaque cible dans l'ordre ; la première qui s'ouvre gagne.
   Future<void> _ouvrir(Reglage r) async {
+    if (r.panneau) return _panneauTelephone();
     for (final c in r.cibles) {
       if (await widget.systeme.ouvrir(c)) return;
     }
@@ -69,6 +70,46 @@ class _ReglagesState extends State<Reglages> {
             style: Theme.of(context).textTheme.bodyLarge,
           ),
       ],
+    );
+  }
+
+  /// Panneau « Téléphone » : état de la télécommande et adresse à saisir
+  /// dans Home device manager si la recherche automatique ne trouve rien.
+  Future<void> _panneauTelephone() async {
+    final etat = await widget.systeme.telephone();
+    if (!mounted) return;
+    final texte = Theme.of(context).textTheme;
+    final adresse = etat?.adresse;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Veilleuse.ardoise,
+        title: Text('Télécommande du téléphone', style: texte.titleLarge),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              etat?.actif ?? false
+                  ? 'Active. Ouvre Home device manager, puis Projecteur.'
+                  : 'Inactive. Elle s’active depuis le PC avec '
+                        'activer-telecommande.sh.',
+              style: texte.bodyLarge,
+            ),
+            if (adresse != null) ...[
+              const SizedBox(height: 16),
+              Text('Adresse : $adresse', style: texte.titleMedium),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            autofocus: true,
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Fermer'),
+          ),
+        ],
+      ),
     );
   }
 

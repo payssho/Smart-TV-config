@@ -13,6 +13,9 @@ abstract final class Veilleuse {
   static const brume = Color(0xFFA2A8B6);
   static const ambre = Color(0xFFFFB45E);
 
+  /// Plaque d'une tuile au focus : le lin à 8 %, juste de quoi la détacher.
+  static const plaque = Color(0x14EEE7DA);
+
   static const police = 'Bricolage';
   static const policeEtroite = 'BricolageEtroite';
 

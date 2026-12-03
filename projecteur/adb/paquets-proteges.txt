@@ -43,24 +43,50 @@ com.google.android.media*
 com.android.providers.media*
 
 # Usages prioritaires
-com.netflix.*
+com.netflix.mediaclient
 com.canal.*
+deezer.android.app
 com.google.android.youtube*
 tv.twitch.*
 
 # Lanceurs : on garde celui du fabricant (il peut porter le trapèze) et le nôtre
 com.android.launcher*
+com.htc.spectraos
+com.htc.htclauncherhighenglishd08
 com.google.android.tvlauncher
 com.google.android.apps.tv.launcherx
 fr.veilleuse.lanceur
 
-# Fabricant Allwinner / Magcubic : trapèze, mise au point, source, mises à jour.
-# Motifs larges par prudence ; à resserrer après l'inventaire.
-com.softwinner.*
+# Fabricant (relevé du 2026-12-01). Les applis d'usine Allwinner
+# « dragon* » (tests de production) ne sont volontairement PAS protégées.
+# Réglages du fabricant : projection / trapèze (ProjectionActivity), Wi-Fi, BT
+com.htc.htcsettings
+# Écrit numéro de série et adresse MAC : ne jamais toucher
+com.hotack.writesn
+# Rôle inconnu (boîte de dialogue d'extinction ?) : à tester avant d'alléger
+com.htc.closedialog
+com.allwinnertech.packageoverride
+com.softwinner.vis
+com.softwinner.awsource
+com.softwinner.awmanager
+com.softwinner.tvvolume
+com.softwinner.settingsassist
+com.softwinner.settingssetup
+com.softwinner.provision
+com.softwinner.theme.*
+com.softwinner.ImageParser
+com.softwinner.TvdVideo
+com.softwinner.TvdFileManager
+com.softwinner.screenshot
+# Recopie d'écran du téléphone, gardée par Marius (2026-12-02)
+com.softwinner.miracastReceiver
 com.allwinner.*
 com.allwinnertech.*
+# Motifs larges par prudence
 *keystone*
 *focus*
 *projector*
 *hdmi*
-*ota*
+# Mises à jour : com.htc.htcotaupdate et com.softwinner.update coupées à la
+# demande de Marius (2026-12-01) ; « *ota* » attrapait aussi « hotack ».
+*.ota*

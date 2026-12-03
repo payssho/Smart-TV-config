@@ -1,5 +1,56 @@
 # Paquets à désactiver sur le projecteur (ADR 0025), un par ligne.
-# Vide exprès : les noms dépendent du firmware. Lancer d'abord inventaire.sh,
-# relire etat/inventaire-*/paquets-systeme.txt, puis copier ici ce qui ne sert
-# pas (magasin d'applis du fabricant, publicité, démos, lecteurs en double…).
-# Les paquets protégés (paquets-proteges.txt) sont ignorés même s'ils sont ici.
+# Liste établie avec l'inventaire du 2026-12-01 (build UI_Veng.projector.20240716).
+# Les paquets protégés (paquets-proteges.txt) sont ignorés même s'ils sont ici,
+# les absents aussi. Retour arrière : restaurer.sh.
+
+# Fabricant : magasin d'applis (61 Mo au repos, lancé au démarrage)
+com.htc.storeos
+# Fabricant : appli de test d'usine, priorité maximale au démarrage + alarmes
+com.htc.hyk_test
+# Allwinner : outils de test de production (DragonBox, vieillissement)
+com.softwinner.agingdragonbox
+com.softwinner.dragonatt
+com.softwinner.dragonbox
+# Service de mise à jour hérité d'une base Rockchip, lancé au démarrage
+android.rockchip.update.service
+# OfficeSuite préinstallée, lancée au démarrage
+com.mobisystems.office
+# Android : impression, alertes cellulaires, jeu caché, mises à jour système dynamiques
+com.android.printspooler
+com.android.bips
+com.android.printservice.recommendation
+com.android.cellbroadcastreceiver
+com.android.egg
+com.android.dynsystem
+
+# Relevés sur d'autres HY300 Pro H713, absents ici pour l'instant (ignorés)
+com.htc.expandsdk
+com.htc.eventuploadservice
+com.hotack.screensaversdk
+
+# Second passage, choisi par Marius le 2026-12-01 après l'audit :
+# mise à jour du fabricant (50 Mo, droits très larges, contacte le fabricant ;
+# aucune mise à jour publiée pour ce lot), mise à jour Allwinner, TV
+# hertzienne (pas de tuner). La recopie d'écran Miracast
+# (com.softwinner.miracastReceiver) a été réactivée le 2026-12-02 à la
+# demande de Marius : elle est désormais protégée.
+com.htc.htcotaupdate
+com.softwinner.update
+com.softwinner.awlivetv
+
+# Troisième passage (2026-12-02, Netflix testé après chaque groupe, aucun
+# coupable) : Android inutile, doublons, magasin du fabricant, Netflix TV
+# ancien (ne marche pas : Widevine L3 seulement), applis non demandées.
+com.android.calculator2
+com.android.music
+com.android.dreams.web
+com.android.bluetoothmidiservice
+com.android.hotspot2.osulogin
+com.android.wallpapercropper
+com.softwinner.awlogsettings
+com.htc.storeos
+com.netflix.ninja
+com.cbs.ca
+# Installé par le magasin du fabricant, se présente comme « android » et
+# déclare un service d'accessibilité : suspect.
+com.android.nfx

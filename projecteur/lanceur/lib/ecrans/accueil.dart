@@ -4,10 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../donnees/catalogue.dart';
+import '../lumieres/maison.dart';
 import '../systeme/systeme.dart';
+import '../ui/fond.dart';
 import '../ui/theme.dart';
 import '../ui/tuile.dart';
 import 'ambiance.dart';
+import 'lumieres.dart';
 import 'regarder.dart';
 import 'reglages.dart';
 
@@ -25,9 +28,20 @@ enum Onglet {
 /// Écran d'accueil : barre d'onglets en haut, contenu de l'onglet dessous.
 /// L'onglet change dès qu'il reçoit le focus, comme sur les interfaces TV.
 class Accueil extends StatefulWidget {
-  const Accueil({super.key, required this.systeme});
+  const Accueil({
+    super.key,
+    required this.systeme,
+    this.anime = true,
+    this.maison,
+  });
 
   final Systeme systeme;
+
+  /// Lampes de la maison ; créées sur [systeme] si absentes.
+  final Maison? maison;
+
+  /// Faux dans les tests : le fond reste immobile.
+  final bool anime;
 
   @override
   State<Accueil> createState() => _AccueilState();
@@ -37,23 +51,34 @@ class _AccueilState extends State<Accueil> {
   Onglet _onglet = Onglet.regarder;
   List<Appli>? _applis;
   Teinte _teinte = teintes.first;
+  Fond _fond = Fond.lucioles;
   final _icones = <String, Future<Uint8List?>>{};
   final _focusOnglets = {for (final o in Onglet.values) o: FocusNode()};
   final _focusContenu = FocusNode(skipTraversal: true);
   late final AppLifecycleListener _cycle;
+  late final Maison _maison =
+      widget.maison ?? Maison(stockage: StockageSysteme(widget.systeme));
 
   @override
   void initState() {
     super.initState();
     _charger();
     _lireTeinte();
+    _maison.charger();
     // Au retour d'une appli : la liste a pu changer (installation, retrait).
-    _cycle = AppLifecycleListener(onResume: _charger);
+    // La télécommande a pu envoyer de nouvelles lampes pendant ce temps.
+    _cycle = AppLifecycleListener(
+      onResume: () {
+        _charger();
+        _maison.charger();
+      },
+    );
   }
 
   @override
   void dispose() {
     _cycle.dispose();
+    if (widget.maison == null) _maison.dispose();
     for (final f in _focusOnglets.values) {
       f.dispose();
     }
@@ -68,13 +93,30 @@ class _AccueilState extends State<Accueil> {
 
   Future<void> _lireTeinte() async {
     final nom = await widget.systeme.lirePref('teinte');
+    final fond = await widget.systeme.lirePref('fond');
     final t = teintes.where((t) => t.nom == nom).firstOrNull;
-    if (t != null && mounted) setState(() => _teinte = t);
+    if (!mounted) return;
+    setState(() {
+      if (t != null) _teinte = t;
+      _fond = Fond.depuisNom(fond);
+    });
+  }
+
+  void _choisirFond(Fond f) {
+    setState(() => _fond = f);
+    widget.systeme.ecrirePref('fond', f.name);
   }
 
   void _choisirTeinte(Teinte t) {
     setState(() => _teinte = t);
     widget.systeme.ecrirePref('teinte', t.nom);
+  }
+
+  /// Fiche Play Store : première cible qui s'ouvre.
+  Future<void> _installer(Service s) async {
+    for (final c in ciblesInstaller(s.aInstaller)) {
+      if (await widget.systeme.ouvrir(c)) return;
+    }
   }
 
   Future<Uint8List?> _icone(String paquet) =>
@@ -114,7 +156,14 @@ class _AccueilState extends State<Accueil> {
           child: Scaffold(
             body: Stack(
               children: [
-                Positioned.fill(child: _Halo(couleur: _teinte.couleur)),
+                Positioned.fill(
+                  child: FondAnime(
+                    couleur: _teinte.couleur,
+                    intensite: _teinte.couleur == Colors.black ? 0 : 1,
+                    type: _fond,
+                    anime: widget.anime,
+                  ),
+                ),
                 Padding(
                   padding: Veilleuse.margeSure,
                   child: Column(
@@ -157,20 +206,12 @@ class _AccueilState extends State<Accueil> {
             Tuile(
               focusNode: _focusOnglets[o],
               libelle: o.nom,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              fond: o == _onglet ? Veilleuse.ardoise : Colors.transparent,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               onFocus: (f) {
                 if (f && _onglet != o) setState(() => _onglet = o);
               },
               onActive: () => setState(() => _onglet = o),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(o.icone, size: 24, color: Veilleuse.lin),
-                  const SizedBox(width: 8),
-                  Text(o.nom, style: Theme.of(context).textTheme.titleMedium),
-                ],
-              ),
+              child: _EtiquetteOnglet(onglet: o, actif: o == _onglet),
             ),
             const SizedBox(width: 12),
           ],
@@ -181,18 +222,44 @@ class _AccueilState extends State<Accueil> {
     );
   }
 
+  /// Haut depuis la première rangée : vers l'onglet actif. Dans un onglet
+  /// qui défile (Ambiance), Flutter ne sort pas seul du défilement tant
+  /// qu'il n'est pas tout en haut ; on l'y aide.
+  KeyEventResult _toucheContenu(FocusNode _, KeyEvent e) {
+    if (e is KeyUpEvent || e.logicalKey != LogicalKeyboardKey.arrowUp) {
+      return KeyEventResult.ignored;
+    }
+    final actuel = FocusManager.instance.primaryFocus;
+    if (actuel == null) return KeyEventResult.ignored;
+    final avant = actuel.rect.top;
+    final bouge = actuel.focusInDirection(TraversalDirection.up);
+    final nouveau = FocusManager.instance.primaryFocus;
+    if (!bouge || (nouveau == actuel && actuel.rect.top >= avant)) {
+      _focusOnglets[_onglet]!.requestFocus();
+    }
+    return KeyEventResult.handled;
+  }
+
   Widget _contenu() {
     return Focus(
       focusNode: _focusContenu,
       canRequestFocus: false,
+      onKeyEvent: _toucheContenu,
       child: FocusTraversalGroup(
         child: switch (_onglet) {
           Onglet.regarder => Regarder(
             applis: _applis,
             icone: _icone,
             lancer: widget.systeme.lancer,
+            installer: _installer,
           ),
-          Onglet.ambiance => Ambiance(teinte: _teinte, choisir: _choisirTeinte),
+          Onglet.ambiance => Ambiance(
+            teinte: _teinte,
+            choisir: _choisirTeinte,
+            fond: _fond,
+            choisirFond: _choisirFond,
+            lumieres: SectionLumieres(maison: _maison),
+          ),
           Onglet.reglages => Reglages(systeme: widget.systeme),
         },
       ),
@@ -200,33 +267,49 @@ class _AccueilState extends State<Accueil> {
   }
 }
 
-class _RetourIntent extends Intent {
-  const _RetourIntent();
-}
+/// Nom d'un onglet ; l'onglet ouvert est souligné d'ambre, les autres en
+/// retrait.
+class _EtiquetteOnglet extends StatelessWidget {
+  const _EtiquetteOnglet({required this.onglet, required this.actif});
 
-/// Halo de lumière fixe dans un coin : la teinte d'ambiance, sans animation
-/// (1 Go de RAM partagé avec Netflix, rien ne doit tourner en fond).
-class _Halo extends StatelessWidget {
-  const _Halo({required this.couleur});
-
-  final Color couleur;
+  final Onglet onglet;
+  final bool actif;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 400),
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: const Alignment(-0.9, -1.1),
-          radius: 1.3,
-          colors: [
-            couleur.withValues(alpha: couleur == Colors.black ? 0 : 0.22),
-            Veilleuse.nuit.withValues(alpha: 0),
+    final couleur = actif ? Veilleuse.lin : Veilleuse.brume;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(onglet.icone, size: 22, color: couleur),
+            const SizedBox(width: 8),
+            Text(
+              onglet.nom,
+              style: Theme.of(context).textTheme.titleMedium!
+                  .copyWith(color: couleur),
+            ),
           ],
         ),
-      ),
+        const SizedBox(height: 6),
+        AnimatedContainer(
+          duration: Veilleuse.dureeFocus,
+          height: 3,
+          width: actif ? 28 : 0,
+          decoration: BoxDecoration(
+            color: Veilleuse.ambre,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+      ],
     );
   }
+}
+
+class _RetourIntent extends Intent {
+  const _RetourIntent();
 }
 
 /// Heure en haut à droite, mise à jour à la minute.

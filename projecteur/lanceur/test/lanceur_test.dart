@@ -40,6 +40,10 @@ class SystemeFactice implements Systeme {
       const Memoire(disponible: 412 * 1024 * 1024, totale: 1024 * 1024 * 1024);
 
   @override
+  Future<EtatTelephone?> telephone() async =>
+      const EtatTelephone(actif: true, adresse: '192.168.1.46');
+
+  @override
   Future<String?> lirePref(String cle) async => prefs[cle];
 
   @override
@@ -51,7 +55,8 @@ const applisProjecteur = [
   Appli(paquet: 'com.exemple.navigateur', nom: 'Navigateur'),
   Appli(paquet: 'com.google.android.youtube.tv', nom: 'YouTube', tv: true),
   Appli(paquet: 'com.exemple.lecteur', nom: 'Lecteur', tv: true),
-  Appli(paquet: 'com.netflix.ninja', nom: 'Netflix', tv: true),
+  Appli(paquet: 'com.netflix.mediaclient', nom: 'Netflix'),
+  Appli(paquet: 'deezer.android.app', nom: 'Deezer'),
   Appli(paquet: 'com.canal.android.canal', nom: 'CANAL+', tv: true),
 ];
 
@@ -66,7 +71,7 @@ Future<SystemeFactice> demarrer(
     liste: applisProjecteur,
     ciblesOuvrables: ciblesOuvrables,
   );
-  await tester.pumpWidget(LanceurApp(systeme: systeme));
+  await tester.pumpWidget(LanceurApp(systeme: systeme, anime: false));
   await tester.pumpAndSettle();
   return systeme;
 }
@@ -93,13 +98,28 @@ String? libelleFocus() {
 void main() {
   group('ranger', () {
     test('met les favoris dans l\'ordre prévu, puis les applis TV', () {
-      final (:favoris, :autres) = ranger(applisProjecteur);
-      expect(favoris.map((a) => a.nom), ['Netflix', 'CANAL+', 'YouTube']);
+      final (:favoris, :manquants, :autres) = ranger(applisProjecteur);
+      expect(favoris.map((a) => a.nom), [
+        'Netflix',
+        'CANAL+',
+        'YouTube',
+        'Deezer',
+      ]);
+      expect(manquants.map((s) => s.nom), ['Twitch']);
       expect(autres.map((a) => a.nom), ['Lecteur', 'Navigateur']);
     });
 
+    test('cache Netflix TV, qui ne marche pas en Widevine L3', () {
+      final (:favoris, manquants: _, :autres) = ranger(const [
+        Appli(paquet: 'com.netflix.ninja', nom: 'Netflix', tv: true),
+        Appli(paquet: 'com.netflix.mediaclient', nom: 'Netflix'),
+      ]);
+      expect(favoris.single.paquet, 'com.netflix.mediaclient');
+      expect(autres, isEmpty);
+    });
+
     test('préfère la version TV d\'un service quand les deux existent', () {
-      final (:favoris, autres: _) = ranger(const [
+      final (:favoris, manquants: _, autres: _) = ranger(const [
         Appli(paquet: 'com.google.android.youtube', nom: 'YouTube mobile'),
         Appli(paquet: 'com.google.android.youtube.tv', nom: 'YouTube TV'),
       ]);
@@ -111,10 +131,10 @@ void main() {
     final systeme = await demarrer(tester);
     expect(libelleFocus(), 'Netflix');
     await touche(tester, LogicalKeyboardKey.select);
-    expect(systeme.lances, ['com.netflix.ninja']);
+    expect(systeme.lances, ['com.netflix.mediaclient']);
   });
 
-  testWidgets('la croix mène à Ambiance et la teinte choisie est gardée', (
+  testWidgets('la croix mène à Ambiance, fond et lueur sont gardés', (
     tester,
   ) async {
     final systeme = await demarrer(tester);
@@ -124,10 +144,41 @@ void main() {
     expect(libelleFocus(), 'Ambiance');
     expect(find.text('Lune'), findsOneWidget);
     await touche(tester, LogicalKeyboardKey.arrowDown);
+    expect(libelleFocus(), 'Film');
+    await touche(tester, LogicalKeyboardKey.arrowDown);
+    expect(libelleFocus(), 'Lucioles');
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    expect(libelleFocus(), 'Braises');
+    await touche(tester, LogicalKeyboardKey.enter);
+    expect(systeme.prefs['fond'], 'braises');
+    await touche(tester, LogicalKeyboardKey.arrowDown);
+    await touche(tester, LogicalKeyboardKey.arrowLeft);
+    expect(libelleFocus(), 'Braise');
     await touche(tester, LogicalKeyboardKey.arrowRight);
     expect(libelleFocus(), 'Lune');
     await touche(tester, LogicalKeyboardKey.enter);
     expect(systeme.prefs['teinte'], 'Lune');
+    // Remonter jusqu'aux onglets, même après avoir défilé.
+    for (var i = 0; i < 4; i++) {
+      await touche(tester, LogicalKeyboardKey.arrowUp);
+    }
+    expect(libelleFocus(), 'Ambiance');
+  });
+
+  testWidgets('une appli absente s\'installe depuis le Play Store', (
+    tester,
+  ) async {
+    final systeme = await demarrer(tester);
+    // Même rangée que les autres services, dans l'ordre du catalogue.
+    for (var i = 0; i < 3; i++) {
+      await touche(tester, LogicalKeyboardKey.arrowRight);
+    }
+    expect(libelleFocus(), 'Installer Twitch');
+    await touche(tester, LogicalKeyboardKey.select);
+    expect(systeme.essais, [
+      'market://details?id=tv.twitch.android.app',
+      'https://play.google.com/store/apps/details?id=tv.twitch.android.app',
+    ]);
   });
 
   testWidgets('Trapèze retombe sur les réglages d\'affichage', (tester) async {
@@ -141,12 +192,30 @@ void main() {
     expect(libelleFocus(), 'Réglages');
     expect(find.text('Mémoire libre : 412 Mo sur 1024 Mo'), findsOneWidget);
     await touche(tester, LogicalKeyboardKey.arrowDown);
-    expect(libelleFocus(), 'Wi-Fi');
-    await touche(tester, LogicalKeyboardKey.arrowRight);
-    await touche(tester, LogicalKeyboardKey.arrowRight);
     expect(libelleFocus(), 'Trapèze');
     await touche(tester, LogicalKeyboardKey.select);
-    expect(systeme.essais.last, 'android.settings.DISPLAY_SETTINGS');
+    expect(systeme.essais, [
+      'com.htc.htcsettings/com.htc.activity.ProjectionActivity',
+      'com.htc.htcsettings/com.htc.activity.ProjectionActivity2',
+      'com.htc.htcsettings/com.htc.activity.ProjectionActivity3',
+      'android.settings.DISPLAY_SETTINGS',
+    ]);
+  });
+
+  testWidgets('HDMI ouvre l\'entrée vidéo du fabricant', (tester) async {
+    final systeme = await demarrer(
+      tester,
+      ciblesOuvrables: {'com.softwinner.vis/.VideoInputActivity'},
+    );
+    await touche(tester, LogicalKeyboardKey.arrowUp);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    await touche(tester, LogicalKeyboardKey.arrowDown);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    expect(libelleFocus(), 'HDMI');
+    await touche(tester, LogicalKeyboardKey.select);
+    expect(systeme.essais, ['com.softwinner.vis/.VideoInputActivity']);
   });
 
   testWidgets('Retour remonte aux onglets sans jamais quitter', (tester) async {
@@ -162,5 +231,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(libelleFocus(), 'Regarder');
     expect(find.text('Netflix'), findsOneWidget);
+  });
+
+  testWidgets('Téléphone montre l\'état de la télécommande et l\'adresse', (
+    tester,
+  ) async {
+    final systeme = await demarrer(tester);
+    await touche(tester, LogicalKeyboardKey.arrowUp);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    await touche(tester, LogicalKeyboardKey.arrowDown);
+    await touche(tester, LogicalKeyboardKey.arrowDown);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    expect(libelleFocus(), 'Téléphone');
+    await touche(tester, LogicalKeyboardKey.select);
+    expect(systeme.essais, isEmpty);
+    expect(find.textContaining('Active.'), findsOneWidget);
+    expect(find.text('Adresse : 192.168.1.46'), findsOneWidget);
+    // Retour de la télécommande ferme le panneau, le focus reste sur la tuile.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Adresse'), findsNothing);
+    expect(libelleFocus(), 'Téléphone');
   });
 }

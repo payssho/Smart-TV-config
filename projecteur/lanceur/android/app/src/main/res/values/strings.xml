@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telecommande_nom">Télécommande Veilleuse</string>
+    <string name="telecommande_description">Laisse le téléphone appairé piloter le projecteur : pointeur, défilement, retour, accueil, volume. Le téléphone doit d\'abord donner le code affiché à l\'écran.</string>
+</resources>
