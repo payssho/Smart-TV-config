@@ -40,6 +40,10 @@ class SystemeFactice implements Systeme {
       const Memoire(disponible: 412 * 1024 * 1024, totale: 1024 * 1024 * 1024);
 
   @override
+  Future<EtatTelephone?> telephone() async =>
+      const EtatTelephone(actif: true, adresse: '192.168.1.46');
+
+  @override
   Future<String?> lirePref(String cle) async => prefs[cle];
 
   @override
@@ -105,12 +109,13 @@ void main() {
       expect(autres.map((a) => a.nom), ['Lecteur', 'Navigateur']);
     });
 
-    test('ignore Netflix TV, qui ne marche pas en Widevine L3', () {
+    test('cache Netflix TV, qui ne marche pas en Widevine L3', () {
       final (:favoris, manquants: _, :autres) = ranger(const [
-        Appli(paquet: 'com.netflix.ninja', nom: 'Netflix TV', tv: true),
+        Appli(paquet: 'com.netflix.ninja', nom: 'Netflix', tv: true),
+        Appli(paquet: 'com.netflix.mediaclient', nom: 'Netflix'),
       ]);
-      expect(favoris, isEmpty);
-      expect(autres.single.nom, 'Netflix TV');
+      expect(favoris.single.paquet, 'com.netflix.mediaclient');
+      expect(autres, isEmpty);
     });
 
     test('préfère la version TV d\'un service quand les deux existent', () {
@@ -223,5 +228,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(libelleFocus(), 'Regarder');
     expect(find.text('Netflix'), findsOneWidget);
+  });
+
+  testWidgets('Téléphone montre l\'état de la télécommande et l\'adresse', (
+    tester,
+  ) async {
+    final systeme = await demarrer(tester);
+    await touche(tester, LogicalKeyboardKey.arrowUp);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    await touche(tester, LogicalKeyboardKey.arrowDown);
+    await touche(tester, LogicalKeyboardKey.arrowDown);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    await touche(tester, LogicalKeyboardKey.arrowRight);
+    expect(libelleFocus(), 'Téléphone');
+    await touche(tester, LogicalKeyboardKey.select);
+    expect(systeme.essais, isEmpty);
+    expect(find.textContaining('Active.'), findsOneWidget);
+    expect(find.text('Adresse : 192.168.1.46'), findsOneWidget);
+    // Retour de la télécommande ferme le panneau, le focus reste sur la tuile.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Adresse'), findsNothing);
+    expect(libelleFocus(), 'Téléphone');
   });
 }

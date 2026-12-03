@@ -51,6 +51,17 @@ class Memoire {
   final int totale;
 }
 
+/// État de la télécommande du téléphone (ADR 0027).
+class EtatTelephone {
+  const EtatTelephone({required this.actif, this.adresse});
+
+  /// Service d'accessibilité activé.
+  final bool actif;
+
+  /// Adresse IPv4 du projecteur sur le réseau local, si connue.
+  final String? adresse;
+}
+
 /// Ce que le lanceur demande à Android. Une version factice sert aux tests.
 abstract class Systeme {
   Future<List<Appli>> applis();
@@ -58,6 +69,7 @@ abstract class Systeme {
   Future<bool> lancer(String paquet);
   Future<bool> ouvrir(Cible cible);
   Future<Memoire?> memoire();
+  Future<EtatTelephone?> telephone();
   Future<String?> lirePref(String cle);
   Future<void> ecrirePref(String cle, String valeur);
 }
@@ -104,6 +116,16 @@ class SystemeAndroid implements Systeme {
     final m = await _canal.invokeMapMethod<String, int>('memoire');
     if (m == null) return null;
     return Memoire(disponible: m['disponible']!, totale: m['totale']!);
+  }
+
+  @override
+  Future<EtatTelephone?> telephone() async {
+    final m = await _canal.invokeMapMethod<String, Object?>('telephone');
+    if (m == null) return null;
+    return EtatTelephone(
+      actif: m['actif'] as bool? ?? false,
+      adresse: m['adresse'] as String?,
+    );
   }
 
   @override

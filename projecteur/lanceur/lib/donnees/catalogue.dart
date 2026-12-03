@@ -34,11 +34,20 @@ const services = <Service>[
   Service('Deezer', ['deezer.android.app'], aInstaller: 'deezer.android.app'),
 ];
 
+/// Applis installées mais inutilisables ici, jamais montrées : la version TV
+/// de Netflix (Widevine L1 exigé) faisait un second « Netflix » dans les
+/// autres applis (essai sur l'appareil du 2026-12-03).
+const paquetsMasques = {'com.netflix.ninja'};
+
 /// Range les applis : services présents (dans l'ordre ci-dessus), services
 /// absents (à installer), puis le reste, applis TV d'abord, par nom.
 ({List<Appli> favoris, List<Service> manquants, List<Appli> autres}) ranger(
   List<Appli> applis,
 ) {
+  applis = [
+    for (final a in applis)
+      if (!paquetsMasques.contains(a.paquet)) a,
+  ];
   final parPaquet = {for (final a in applis) a.paquet: a};
   final enAvant = <Appli>[];
   final manquants = <Service>[];
@@ -72,11 +81,14 @@ List<Cible> ciblesInstaller(String paquet) => [
 /// Un raccourci de l'onglet Réglages : on essaie les cibles dans l'ordre,
 /// la première qui s'ouvre gagne.
 class Reglage {
-  const Reglage(this.nom, this.icone, this.cibles);
+  const Reglage(this.nom, this.icone, this.cibles, {this.panneau = false});
 
   final String nom;
   final IconData icone;
   final List<Cible> cibles;
+
+  /// Vrai : le lanceur affiche lui-même un panneau au lieu d'ouvrir un écran.
+  final bool panneau;
 }
 
 /// Écrans du fabricant, relevés par l'inventaire du 2026-12-01 (build
@@ -133,11 +145,11 @@ final reglages = <Reglage>[
   const Reglage('Applis', Icons.apps_rounded, [
     Cible.action('android.settings.APPLICATION_SETTINGS'),
   ]),
-  // Le service de télécommande du téléphone (ADR 0027) s'y active ou s'y
-  // coupe ; adb/activer-telecommande.sh fait la même chose sans écran.
-  const Reglage('Téléphone', Icons.phonelink_rounded, [
-    Cible.action('android.settings.ACCESSIBILITY_SETTINGS'),
-  ]),
+  // Télécommande du téléphone (ADR 0027) : ce firmware n'a pas d'écran
+  // Accessibilité (« No activity found », essai du 2026-12-03). Le lanceur
+  // montre donc lui-même l'état du service et l'adresse à saisir sur le
+  // téléphone ; adb/activer-telecommande.sh active ou coupe le service.
+  const Reglage('Téléphone', Icons.phonelink_rounded, [], panneau: true),
   const Reglage('Tout', Icons.tune_rounded, [
     Cible.action('android.settings.SETTINGS'),
   ]),
