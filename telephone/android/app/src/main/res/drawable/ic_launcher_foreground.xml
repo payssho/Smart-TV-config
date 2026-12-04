@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo « Ma maison » (assets/logo/logo.svg) : une maison blanche, une
+     veilleuse ambre à la fenêtre. Dans la zone sûre de l'icône adaptative
+     (les 66 dp du centre). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M51.5,30.9 Q54,29 56.5,30.9 L78.5,48.5 Q80,49.7 80,51.6 V77 Q80,80 77,80 H31 Q28,80 28,77 V51.6 Q28,49.7 29.5,48.5 Z" />
+    <path
+        android:fillColor="#FFB45E"
+        android:pathData="M54,55a7,7 0,1 0,0.01 0z" />
+</vector>

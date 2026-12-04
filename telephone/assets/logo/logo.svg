@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Logo « Ma maison » : une maison blanche sur fond noir, une veilleuse ambre à la fenêtre. -->
+  <rect width="108" height="108" fill="#000000"/>
+  <path d="M51.5 30.9 Q54 29 56.5 30.9 L78.5 48.5 Q80 49.7 80 51.6 V77 Q80 80 77 80 H31 Q28 80 28 77 V51.6 Q28 49.7 29.5 48.5 Z" fill="#FFFFFF"/>
+  <circle cx="54" cy="62" r="7" fill="#FFB45E"/>
+</svg>
