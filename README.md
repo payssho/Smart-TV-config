@@ -21,6 +21,10 @@ L'Android d'origine reste intact sur l'eMMC : on redémarre dessus pour Netflix 
 
 Détail et critères de fin : [docs/roadmap.md](docs/roadmap.md). Suivi réel : les [milestones GitHub](https://github.com/payssho/Smart-TV-config/milestones).
 
+## App du téléphone
+
+`telephone/` : l'app Android « Ma maison » du Galaxy S25 (lampes iStrip+ et WiZ, télécommande du projecteur et bientôt de la box). Dernier APK : [releases](https://github.com/payssho/Smart-TV-config/releases?q=telephone). Détail dans [telephone/README.md](telephone/README.md) et l'[ADR 0028](docs/adr/0028-une-seule-app-telephone-dans-ce-depot.md).
+
 ## Documentation
 
 - [Vision et périmètre](docs/vision.md)
