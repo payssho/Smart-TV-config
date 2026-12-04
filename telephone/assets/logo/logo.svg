@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Logo « Ma maison » : une maison dans la nuit, éclairée par une veilleuse. -->
+  <defs>
+    <radialGradient id="halo" cx="54" cy="63" r="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFB45E" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFB45E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="108" height="108" fill="#0F1320"/>
+  <circle cx="54" cy="63" r="30" fill="url(#halo)"/>
+  <path d="M54 29 L80 50 V78 A3 3 0 0 1 77 81 H31 A3 3 0 0 1 28 78 V50 Z"
+        fill="none" stroke="#EEE7DA" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="54" cy="63" r="9" fill="#FFB45E"/>
+</svg>

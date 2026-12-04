@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo « Ma maison » (assets/logo/logo.svg) : une maison dans la nuit,
+     éclairée par une veilleuse ambre. Zone sûre de l'icône adaptative :
+     les 66 dp du centre. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M54,33a30,30 0,1 0,0.01 0z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="63"
+                android:gradientRadius="30"
+                android:startColor="#8CFFB45E"
+                android:endColor="#00FFB45E" />
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M54,29 L80,50 V78 A3,3 0,0 1,77 81 H31 A3,3 0,0 1,28 78 V50 Z"
+        android:strokeColor="#EEE7DA"
+        android:strokeWidth="6"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFB45E"
+        android:pathData="M54,54a9,9 0,1 0,0.01 0z" />
+</vector>
