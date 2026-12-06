@@ -23,3 +23,4 @@ Une ADR explique pourquoi le dépôt est comme il est. Format : `NNNN-titre-cour
 | [0025](0025-ameliorer-le-projecteur-sous-android-sans-root.md) | Améliorer le projecteur HY300 Pro sous son Android d'origine, sans root | proposée |
 | [0026](0026-piloter-les-lampes-depuis-le-lanceur-du-projecteur.md) | Piloter les lampes depuis le lanceur du projecteur | proposée |
 | [0027](0027-telecommande-du-telephone-par-un-service-d-accessibilite.md) | Télécommande du téléphone par un service d'accessibilité | proposée |
+| [0028](0028-une-seule-app-telephone-dans-ce-depot.md) | Une seule app téléphone, « Ma maison », gardée dans ce dépôt | proposée |
