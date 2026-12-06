@@ -68,7 +68,7 @@ Option 2, dans `TelecommandeService` :
   « Entrée » (`ACTION_IME_ENTER`, Android 11) pour lancer la recherche.
 - Les décisions sans Android (voisin de la croix, choix de l'action de
   défilement, trajet du glissement) vivent dans `Navigation.kt`, testées sur
-  la JVM en CI (`:app:testReleaseUnitTest`).
+  la JVM en CI (`:app:testDebugUnitTest`).
 - **Téléphone** : le clic du pavé est décidé au lever du doigt (court, moins
   de 24 px), plus par le « toucher » de Flutter ; au retour dans l'app, une
   liaison qui semble ouverte est vérifiée par un `ping` (2 s), et reprise

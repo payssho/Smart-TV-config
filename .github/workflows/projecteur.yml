@@ -58,7 +58,7 @@ jobs:
         # Décisions de la croix et du défilement (Navigation.kt, ADR 0029) ;
         # gradlew est posé par le build de l'APK juste avant.
         working-directory: projecteur/lanceur/android
-        run: ./gradlew --no-daemon :app:testReleaseUnitTest
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
       - uses: actions/upload-artifact@v4
         with:
           name: lanceur-veilleuse-apk
