@@ -1,0 +1,92 @@
+# Paquets que les scripts ne désactivent JAMAIS, même s'ils sont listés dans
+# paquets-a-alleger.txt (ADR 0025). Motifs glob permis. Un par ligne.
+# Compléter après l'inventaire avec les paquets du fabricant qui portent le
+# trapèze, la mise au point et la source HDMI.
+
+# Système et interface de base
+android
+com.android.systemui
+com.android.settings
+com.android.tv.settings
+com.android.providers.*
+com.android.shell
+com.android.packageinstaller
+com.google.android.packageinstaller
+com.android.permissioncontroller
+com.google.android.permissioncontroller
+com.android.inputmethod.*
+com.google.android.inputmethod.*
+com.google.android.tvkeyboard*
+com.android.externalstorage
+com.android.documentsui
+com.android.webview
+com.google.android.webview
+com.google.android.trichromelibrary*
+
+# Réseau, Bluetooth, son
+com.android.bluetooth
+com.android.networkstack*
+com.google.android.networkstack*
+com.android.wifi*
+com.google.android.wifi*
+com.android.server.telecom
+com.android.nfc
+com.android.cts.*
+
+# Google : Play, services, cast, DRM (Widevine passe par le framework média)
+com.google.android.gms
+com.google.android.gsf
+com.android.vending
+com.google.android.apps.mediashell
+com.android.media*
+com.google.android.media*
+com.android.providers.media*
+
+# Usages prioritaires
+com.netflix.mediaclient
+com.canal.*
+deezer.android.app
+com.google.android.youtube*
+tv.twitch.*
+
+# Lanceurs : on garde celui du fabricant (il peut porter le trapèze) et le nôtre
+com.android.launcher*
+com.htc.spectraos
+com.htc.htclauncherhighenglishd08
+com.google.android.tvlauncher
+com.google.android.apps.tv.launcherx
+fr.veilleuse.lanceur
+
+# Fabricant (relevé du 2026-12-01). Les applis d'usine Allwinner
+# « dragon* » (tests de production) ne sont volontairement PAS protégées.
+# Réglages du fabricant : projection / trapèze (ProjectionActivity), Wi-Fi, BT
+com.htc.htcsettings
+# Écrit numéro de série et adresse MAC : ne jamais toucher
+com.hotack.writesn
+# Rôle inconnu (boîte de dialogue d'extinction ?) : à tester avant d'alléger
+com.htc.closedialog
+com.allwinnertech.packageoverride
+com.softwinner.vis
+com.softwinner.awsource
+com.softwinner.awmanager
+com.softwinner.tvvolume
+com.softwinner.settingsassist
+com.softwinner.settingssetup
+com.softwinner.provision
+com.softwinner.theme.*
+com.softwinner.ImageParser
+com.softwinner.TvdVideo
+com.softwinner.TvdFileManager
+com.softwinner.screenshot
+# Recopie d'écran du téléphone, gardée par Marius (2026-12-02)
+com.softwinner.miracastReceiver
+com.allwinner.*
+com.allwinnertech.*
+# Motifs larges par prudence
+*keystone*
+*focus*
+*projector*
+*hdmi*
+# Mises à jour : com.htc.htcotaupdate et com.softwinner.update coupées à la
+# demande de Marius (2026-12-01) ; « *ota* » attrapait aussi « hotack ».
+*.ota*

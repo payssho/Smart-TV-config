@@ -23,6 +23,7 @@ Projet personnel de Marius : OS de télé maison sur box Amlogic S905X3 (4/32 Go
 - Prévisu de l'interface : `maquette/banc-interface.html`, publiée comme page Claude (voir `maquette/README.md`).
 - Interface Flutter : `cd ui && flutter test` ; prévisu publiable : `scripts/previsu/construire.sh` (ADR 0015, détail dans `ui/README.md`).
 - Banc mémoire 2 Go / 4 Go : `scripts/emulation/lancer.sh` (Docker, environ 12 min, ADR 0016, résultats dans `docs/emulation-memoire.md`).
+- Projecteur HY300 Pro (Android d'origine, ADR 0025) : `cd projecteur/lanceur && flutter test` ; scripts adb sans root dans `projecteur/adb/` (Android 11, 32 bits, 954 Mo ; `mesurer.sh` et `inventaire.sh` en lecture seule d'abord, `couper-adb.sh` en fin de séance ; télécommande du téléphone : `activer-telecommande.sh`, ADR 0027 ; lampes ADR 0026 ; voir `projecteur/README.md`).
 - App téléphone « Ma maison » : `cd telephone && flutter test` ; APK et release par le workflow `Téléphone` à chaque push sur main (ADR 0028). Après fusion, recopier dans Home-device-manager : `scripts/telephone/recopier-dans-hdm.sh <clone>`.
 - (à remplir : build Buildroot, test QEMU, flash SD)
 
@@ -32,6 +33,7 @@ Projet personnel de Marius : OS de télé maison sur box Amlogic S905X3 (4/32 Go
 - `maquette/` : banc de prévisu HTML de l'interface (profils 2 Go et 4 Go).
 - `scripts/` : outils shell (CI, diagnostic matériel, plus tard image et flash).
 - `ui/` : app Flutter TV (onglets, ambiances, feu de cheminée), testable sans la box.
+- `projecteur/` : chantier séparé, projecteur HY300 Pro sous son Android d'origine (lanceur Flutter « Veilleuse », scripts adb sans root).
 - `telephone/` : app Android du téléphone (lampes + télécommande), source de vérité recopiée dans Home-device-manager (ADR 0028).
 - À venir : `buildroot/` (arbre `BR2_EXTERNAL`, phase 3).
 

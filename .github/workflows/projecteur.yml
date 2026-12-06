@@ -1,0 +1,66 @@
+name: Projecteur
+
+# Lanceur Android « Veilleuse » et scripts adb du projecteur HY300 Pro
+# (ADR 0025). Ne tourne que si projecteur/ change.
+on:
+  pull_request:
+    paths:
+      - "projecteur/**"
+      - ".github/workflows/projecteur.yml"
+  push:
+    branches: [main]
+    paths:
+      - "projecteur/**"
+      - ".github/workflows/projecteur.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: projecteur-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lanceur:
+    name: Lanceur (tests et APK)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: projecteur/lanceur
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          # Même version figée que l'app télé (ADR 0022).
+          flutter-version: "3.50.0"
+          channel: stable
+          cache: true
+      - name: Dépendances
+        run: flutter pub get
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Analyse
+        run: flutter analyze
+      - name: Tests
+        run: flutter test
+      - name: APK
+        # Signée avec la clé de debug : à installer par adb, pas pour un magasin.
+        # 32 bits seul : le projecteur est en armeabi-v7a (relevé du 2026-12-01),
+        # inutile d'embarquer les moteurs arm64 et x86_64.
+        run: flutter build apk --release --target-platform android-arm
+      - name: Tests JVM de la télécommande (Kotlin)
+        # Décisions de la croix et du défilement (Navigation.kt, ADR 0029) ;
+        # gradlew est posé par le build de l'APK juste avant.
+        working-directory: projecteur/lanceur/android
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lanceur-veilleuse-apk
+          path: projecteur/lanceur/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
