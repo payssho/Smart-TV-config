@@ -39,17 +39,37 @@ class Curseur(private val context: Context) {
 
     val visible: Boolean get() = pointeur != null
 
+    /**
+     * Vrai dès que le pointeur a été placé une fois : caché après 6 s, il
+     * garde sa position et réapparaît au même endroit.
+     */
+    var place = false
+        private set
+
     /** Déplace le pointeur (et l'affiche) ; il se cache après 6 s d'inaction. */
     fun deplacer(dx: Float, dy: Float) {
+        reveler()
         val (l, h) = ecran()
-        if (pointeur == null) {
-            x = l / 2f
-            y = h / 2f
-            montrerPointeur()
-        }
         x = (x + dx).coerceIn(0f, l - 1f)
         y = (y + dy).coerceIn(0f, h - 1f)
         pointeur?.let { fenetres.updateViewLayout(it, parametres(RAYON * 2, RAYON * 2, x - RAYON, y - RAYON)) }
+    }
+
+    /**
+     * Montre le pointeur à sa dernière position (au centre la première fois)
+     * et repousse le moment où il se cache.
+     */
+    fun reveler() {
+        val (l, h) = ecran()
+        if (!place) {
+            x = l / 2f
+            y = h / 2f
+            place = true
+        }
+        // L'écran a pu changer de taille depuis (sortie HDMI) : on reste dedans.
+        x = x.coerceIn(0f, l - 1f)
+        y = y.coerceIn(0f, h - 1f)
+        if (pointeur == null) montrerPointeur()
         principal.removeCallbacks(masquer)
         principal.postDelayed(masquer, 6_000)
     }

@@ -48,3 +48,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Tests JVM des décisions de la télécommande (Navigation.kt, ADR 0029).
+    testImplementation("junit:junit:4.13.2")
+}

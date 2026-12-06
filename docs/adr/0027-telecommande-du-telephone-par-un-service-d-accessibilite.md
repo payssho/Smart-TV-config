@@ -61,7 +61,7 @@ Option 1. `TelecommandeService` (Kotlin, `projecteur/lanceur/android`) :
   | Message | Effet |
   |---|---|
   | `{"t":"souris","dx":…,"dy":…}` | déplace le pointeur (pixels, il se cache après 6 s) |
-  | `{"t":"clic"}` | touche l'écran sous le pointeur |
+  | `{"t":"clic"}` | clique sous le pointeur (ADR 0029) |
   | `{"t":"defiler","sens":"bas","force":1}` | glisse le doigt (bas, haut, gauche, droite) |
   | `{"t":"touche","nom":"retour"}` | retour, accueil, recents, haut, bas, gauche, droite, ok, lecture, suivant, precedent, avance, recul, volume+, volume-, muet |
   | `{"t":"texte","valeur":"…"}` | remplit le champ qui a le focus (recherche) |

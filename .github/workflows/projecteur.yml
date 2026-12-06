@@ -54,6 +54,11 @@ jobs:
         # 32 bits seul : le projecteur est en armeabi-v7a (relevé du 2026-12-01),
         # inutile d'embarquer les moteurs arm64 et x86_64.
         run: flutter build apk --release --target-platform android-arm
+      - name: Tests JVM de la télécommande (Kotlin)
+        # Décisions de la croix et du défilement (Navigation.kt, ADR 0029) ;
+        # gradlew est posé par le build de l'APK juste avant.
+        working-directory: projecteur/lanceur/android
+        run: ./gradlew --no-daemon :app:testReleaseUnitTest
       - uses: actions/upload-artifact@v4
         with:
           name: lanceur-veilleuse-apk

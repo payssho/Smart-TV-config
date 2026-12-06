@@ -15,6 +15,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
+import java.lang.ref.WeakReference
 import java.net.Inet4Address
 import java.net.NetworkInterface
 
@@ -27,6 +28,27 @@ import java.net.NetworkInterface
  * et lire la mémoire. Aucune permission particulière, aucun root.
  */
 class MainActivity : FlutterActivity() {
+
+    override fun onResume() {
+        super.onResume()
+        actuelle = WeakReference(this)
+    }
+
+    override fun onPause() {
+        if (actuelle?.get() === this) actuelle = null
+        super.onPause()
+    }
+
+    companion object {
+        private var actuelle: WeakReference<MainActivity>? = null
+
+        /**
+         * L'écran d'accueil quand il est au premier plan : la télécommande du
+         * téléphone lui remet alors de vraies touches de croix (ADR 0029).
+         * Lu et écrit sur le fil principal seulement.
+         */
+        val devant: MainActivity? get() = actuelle?.get()
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

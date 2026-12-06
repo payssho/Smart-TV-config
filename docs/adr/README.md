@@ -24,3 +24,4 @@ Une ADR explique pourquoi le dépôt est comme il est. Format : `NNNN-titre-cour
 | [0026](0026-piloter-les-lampes-depuis-le-lanceur-du-projecteur.md) | Piloter les lampes depuis le lanceur du projecteur | proposée |
 | [0027](0027-telecommande-du-telephone-par-un-service-d-accessibilite.md) | Télécommande du téléphone par un service d'accessibilité | proposée |
 | [0028](0028-une-seule-app-telephone-dans-ce-depot.md) | Une seule app téléphone, « Ma maison », gardée dans ce dépôt | proposée |
+| [0029](0029-telecommande-agir-par-l-arbre-d-accessibilite.md) | Télécommande : agir par l'arbre d'accessibilité, gestes en repli | proposée |
